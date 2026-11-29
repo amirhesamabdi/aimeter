@@ -1,0 +1,40 @@
+name: Update prices
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"   # dollar rate every 3 hours; model prices on the 00:17 UTC run
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dollar rate (Arzbin)
+        run: python scripts/fetch_rate.py || echo "rate fetch failed, keeping previous"
+      - name: Model prices (daily, or on manual run)
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%H)" != "00" ]; then echo "not the daily run"; exit 0; fi
+          python scripts/fetch_prices.py || echo "some fetchers failed, kept previous data"
+      - name: Build data and pages
+        run: |
+          python scripts/build_data.py
+          python scripts/build_pages.py
+      - name: Commit if changed
+        run: |
+          git add -A data models go sitemap.xml
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git config user.name "aimeter"
+          git config user.email "amirhesamabdi@users.noreply.github.com"
+          git commit -m "Update prices and rate"
+          git push

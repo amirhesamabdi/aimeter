@@ -96,7 +96,12 @@ const fa = new Intl.NumberFormat("fa-IR");
 const fa2 = new Intl.NumberFormat("fa-IR", {maximumFractionDigits: 2});
 const fa4 = new Intl.NumberFormat("fa-IR", {maximumSignificantDigits: 3});
 let REF = {};
-const link = p => REF[p] || PROVIDERS[p].url;
+const link = p => `go/${p}/`;
+const ON = new Set(JSON.parse(localStorage.getItem("prov") || "null") || ORDER.filter(p => p !== "hoosha"));
+const act = () => ORDER.filter(p => ON.has(p));
+const isSus = (m, p) => !!(m.s && m.s.includes(p));
+const hasPage = m => Object.keys(m.p).length >= 2 && m.family !== "image";
+const FLAG = `<span class="flag" title="این عدد با قیمت معمول همین سرویس جور نیست؛ احتمالاً در سایت سرویس اشتباه درج شده و در رتبه‌بندی حساب نمی‌شود">عدد مشکوک</span>`;
 let LIVE = null;
 const state = {rate: DEFAULT_RATE, cur: localStorage.getItem("cur") || "toman", sort: null, data: null};
 
@@ -151,10 +156,11 @@ function renderHero() {
   $("#pill-count").textContent = fa.format(ORDER.length);
   $("#hero-cards").innerHTML = picks.map(id => {
     const m = state.data.models.find(x => x.id === id); if (!m) return "";
-    const rows = ORDER.map(p => ({p, b: blended(m, p), o: toman(m, p, 1)})).filter(r => r.b != null).sort((a, b) => a.b - b.b);
+    const rows = act().filter(p => !isSus(m, p)).map(p => ({p, b: blended(m, p), o: toman(m, p, 1)})).filter(r => r.b != null).sort((a, b) => a.b - b.b);
+    if (rows.length < 2) return "";
     const best = rows[0], worst = rows[rows.length - 1];
     const save = Math.round((1 - best.b / worst.b) * 100);
-    return `<a class="hcard" href="#calc" data-model="${id}"><span class="k">ارزان‌ترین برای</span><span class="m">${prettyName(id)}</span>
+    return `<a class="hcard" href="models/${id}/" data-model="${id}"><span class="k">ارزان‌ترین برای</span><span class="m">${prettyName(id)}</span>
       <span class="v">${show(best.o, true)} <small>${state.cur === "usd" ? "" : "تومان "}/ میلیون توکن خروجی</small></span>
       <span class="who">${PROVIDERS[best.p].name}</span><span class="save">${fa.format(save)}٪ ارزان‌تر از گران‌ترین سرویس</span></a>`;
   }).join("");
@@ -174,23 +180,23 @@ function renderCalc() {
   const m = state.data.models.find(x => x.id === sel.value);
   const inM = Math.max(0, +$("#c-in").value || 0), outM = Math.max(0, +$("#c-out").value || 0);
   const addLiara = $("#c-liara").checked;
-  const rows = ORDER.map(p => {
+  const rows = act().map(p => {
     const i = toman(m, p, 0), o = toman(m, p, 1);
     if (i == null || o == null) return {p, cost: null};
     let cost = i * inM + o * outM;
     if (p === "liara" && addLiara) cost += LIARA_PLAN;
-    return {p, cost};
-  }).sort((a, b) => (a.cost == null) - (b.cost == null) || a.cost - b.cost);
+    return {p, cost, sus: isSus(m, p)};
+  }).sort((a, b) => (a.cost == null) - (b.cost == null) || (!!a.sus - !!b.sus) || a.cost - b.cost);
   const max = Math.max(...rows.map(r => r.cost || 0)) || 1;
-  const best = rows[0].cost;
+  const best = rows[0] && !rows[0].sus ? rows[0].cost : null;
   const list = $("#c-out-list");
   const before = {};
   list.querySelectorAll("li[data-p]").forEach(li => before[li.dataset.p] = li.getBoundingClientRect().top);
   list.innerHTML = rows.map((r, idx) => {
     const P = PROVIDERS[r.p];
     if (r.cost == null) return `<li class="na" data-p="${r.p}"><span class="rank">–</span><span class="name">${P.name}<small>این مدل را ارائه نمی‌دهد</small></span><span class="cost">—</span></li>`;
-    const extra = idx === 0 ? "ارزان‌ترین" : best > 0 ? `${fa.format(Math.round((r.cost / best - 1) * 100))}٪ گران‌تر از ارزان‌ترین` : "";
-    return `<li class="${idx === 0 ? "first" : ""}" data-p="${r.p}"><span class="bar" style="width:${(r.cost / max * 100).toFixed(1)}%"></span><span class="rank">${fa.format(idx + 1)}</span><span class="name"><a href="${link(r.p)}" rel="noopener sponsored" target="_blank">${P.name}</a> <bdi>${P.latin}</bdi><small>${extra}${r.p === "liara" && addLiara ? " · با هزینهٔ پلن" : ""}</small></span><span class="cost">${moneyLong(r.cost)}</span></li>`;
+    const extra = r.sus ? "" : idx === 0 ? "ارزان‌ترین" : best > 0 ? `${fa.format(Math.round((r.cost / best - 1) * 100))}٪ گران‌تر از ارزان‌ترین` : "";
+    return `<li class="${idx === 0 && !r.sus ? "first" : ""}${r.sus ? " na" : ""}" data-p="${r.p}"><span class="bar" style="width:${(r.cost / max * 100).toFixed(1)}%"></span><span class="rank">${fa.format(idx + 1)}</span><span class="name"><a href="${link(r.p)}" rel="noopener sponsored" target="_blank">${P.name}</a> <bdi>${P.latin}</bdi><small>${extra}${r.p === "liara" && addLiara ? " · با هزینهٔ پلن" : ""}${r.sus ? FLAG : ""}</small></span><span class="cost">${moneyLong(r.cost)}</span></li>`;
   }).join("");
   if (!REDUCED) list.querySelectorAll("li[data-p]").forEach(li => {
     const b = before[li.dataset.p]; if (b == null) return;
@@ -210,14 +216,16 @@ function renderTable() {
     const p = state.sort;
     ms = ms.slice().sort((a, b) => (blended(a, p) ?? Infinity) - (blended(b, p) ?? Infinity));
   }
-  $("#prices thead").innerHTML = `<tr><th data-sort="">مدل<small>شناسه</small></th>${ORDER.map(p =>
+  const cols = act();
+  $("#prices thead").innerHTML = `<tr><th data-sort="">مدل<small>شناسه</small></th>${cols.map(p =>
     `<th data-sort="${p}" title="مرتب‌سازی بر اساس ارزانی در ${PROVIDERS[p].name}">${PROVIDERS[p].name}${state.sort === p ? " ▾" : ""}<small>${PROVIDERS[p].tag}</small></th>`).join("")}</tr>`;
   const html = ms.slice(0, 400).map(m => {
-    const bl = ORDER.map(p => blended(m, p));
-    const valid = bl.filter(v => v != null);
+    const bl = cols.map(p => blended(m, p));
+    const valid = bl.filter((v, i) => v != null && !isSus(m, cols[i]));
     const min = valid.length > 1 ? Math.min(...valid) : null;
     const offI = official(m, 0);
-    return `<tr><td class="model">${prettyName(m.id)}<small>${m.id}</small></td>${ORDER.map((p, i) => {
+    const nm = hasPage(m) ? `<a href="models/${m.id}/">${prettyName(m.id)}</a>` : prettyName(m.id);
+    return `<tr><td class="model">${nm}<small>${m.id}</small></td>${cols.map((p, i) => {
       const iv = toman(m, p, 0), ov = toman(m, p, 1);
       if (iv == null) return `<td class="na">—</td>`;
       let diff = "";
@@ -226,10 +234,11 @@ function renderTable() {
         const pct = Math.round((usdIn / offI - 1) * 100);
         if (Math.abs(pct) >= 3) diff = `<span class="diff ${pct > 0 ? "up" : ""}">${pct > 0 ? "+" : "−"}${fa.format(Math.abs(pct))}٪ نسبت به رسمی</span>`;
       }
-      return `<td class="${bl[i] === min ? "best" : ""}"><span class="p i">${show(iv, true)}</span><span class="p o">${show(ov, true)}</span>${diff}</td>`;
+      const sus = isSus(m, p);
+      return `<td class="${!sus && bl[i] === min ? "best" : ""}${sus ? " sus" : ""}"><span class="p i">${show(iv, true)}</span><span class="p o">${show(ov, true)}</span>${sus ? FLAG : diff}</td>`;
     }).join("")}</tr>`;
   }).join("");
-  $("#prices tbody").innerHTML = html || `<tr><td colspan="${ORDER.length + 1}">مدلی پیدا نشد.</td></tr>`;
+  $("#prices tbody").innerHTML = html || `<tr><td colspan="${cols.length + 1}">مدلی پیدا نشد.</td></tr>`;
   $("#count").textContent = `${fa.format(ms.length)} مدل نمایش داده شد. ردیف بالا در هر خانه قیمت ورودی و ردیف پایین قیمت خروجی است. «ارزان‌ترین» با فرض سه توکن ورودی به ازای هر توکن خروجی سنجیده شده.`;
 }
 
@@ -257,6 +266,7 @@ function renderCards() {
       <div class="ratio ${cls}">${ratioTxt} <small>نسبت به تعرفهٔ رسمی (میانه)</small></div>
       <dl>
         <dt>مدل در جدول</dt><dd>${fa.format(count)}</dd>
+        <dt>آخرین بررسی</dt><dd>${state.data.checked && state.data.checked[p] ? state.data.checked[p].replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]).replace(/-/g, "/") + " (خودکار)" : "دستی"}</dd>
         <dt>صورت‌حساب</dt><dd>${P.billing}</dd>
         <dt>اشتراک</dt><dd>${P.plan}</dd>
         <dt>هدیه</dt><dd>${P.free}</dd>
@@ -271,6 +281,11 @@ function renderCards() {
 function renderPlans() {
   $("#plans-table").innerHTML = `<thead><tr><th>سرویس</th><th>پلن</th><th>قیمت ماهانه (تومان)</th><th>مدل‌ها / پوشش</th><th>توضیح</th></tr></thead><tbody>${
     PLANS.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="pv">${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("")}</tbody>`;
+}
+
+function renderFilter() {
+  $("#prov-filter").innerHTML = `<span>سرویس‌ها در مقایسه:</span>` + ORDER.map(p =>
+    `<button type="button" class="chip" data-p="${p}" aria-pressed="${ON.has(p)}"><span class="dot"></span>${PROVIDERS[p].name}${p === "hoosha" ? " (اپ مصرفی)" : ""}</button>`).join("");
 }
 
 function renderAll() { renderHero(); renderCalc(); renderTable(); renderCards(); }
@@ -301,7 +316,17 @@ function init(data, live) {
   document.querySelectorAll(".seg button").forEach(b => b.classList.toggle("on", b.dataset.cur === state.cur));
   const fams = [...new Set(data.models.map(m => m.family))];
   $("#fam").innerHTML += fams.map(f => `<option value="${f}">${FAMILIES[f] || f}</option>`).join("");
-  renderStats(); renderPlans(); renderAll();
+  renderStats(); renderPlans(); renderFilter();
+  const qm = new URLSearchParams(location.search).get("model");
+  if (qm && state.data.models.some(m => m.id === qm)) localStorage.setItem("cModel", qm);
+  renderAll();
+  $("#prov-filter").addEventListener("click", e => {
+    const b = e.target.closest("button[data-p]"); if (!b) return;
+    const p = b.dataset.p;
+    if (ON.has(p)) { if (ON.size > 2) ON.delete(p); } else ON.add(p);
+    localStorage.setItem("prov", JSON.stringify([...ON]));
+    renderFilter(); renderAll();
+  });
   const seg = $(".seg"); const setSeg = () => seg.dataset.active = state.cur === "usd" ? "1" : "0"; setSeg();
   document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => queueMicrotask(setSeg)));
   $("#hero-cards").addEventListener("click", e => {

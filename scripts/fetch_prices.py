@@ -1,0 +1,155 @@
+"""Fetch current per-model prices from each provider's public pricing source into data/raw/*.json.
+
+Usage: python scripts/fetch_prices.py [provider ...]
+A provider that fails, or returns far fewer models than last time, keeps its previous file.
+ArvanCloud (bot challenge) and Hoosha (client-rendered) are updated by hand.
+Writes data/meta.json with the last successful check time of each provider.
+"""
+import html, json, re, sys, urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RAW = ROOT / "data" / "raw"
+META = ROOT / "data" / "meta.json"
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36 aimeter"
+FA_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٬,", "0123456789  ")
+
+
+def get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html,application/json,*/*"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.read().decode("utf-8", errors="replace")
+
+
+def num(s):
+    s = s.translate(FA_DIGITS).replace(" ", "").replace("$", "").replace("٫", ".")
+    return float(s) if re.fullmatch(r"\d+(\.\d+)?", s) else None
+
+
+def avalai():
+    d = json.loads(get("https://api.avalai.ir/public/models"))
+    out = {}
+    for m in d["data"]:
+        p = m.get("pricing") or {}
+        if m.get("mode") == "chat" and "input" in p and "output" in p:
+            out[m["id"]] = [p["input"], p["output"]] + ([p["cached_input"]] if p.get("cached_input") is not None else [])
+    return out
+
+
+def metis():
+    d = json.loads(get("https://api.metisai.ir/api/v1/meta/providers/pricing"))
+    out = {}
+    for m in d.get("llm", []):
+        pr = (m.get("pricingRules") or {}).get("params") or {}
+        i, o = pr.get("input_token", m.get("inputTokenUnitIncome")), pr.get("output_token", m.get("outputTokenUnitIncome"))
+        if not i or o is None:
+            continue
+        row = [round(i * 1e6, 6), round(o * 1e6, 6)]
+        if pr.get("cached_input_token"):
+            row.append(round(pr["cached_input_token"] * 1e6, 6))
+        out.setdefault(m["model"].split("/")[-1], row)
+    return out
+
+
+def liara():
+    s = get("https://liara.ir/products/ai/")
+    out = {}
+    for m in re.finditer(r'<p class="id">([^<]+)</p>(.*?)</a>', s, re.S):
+        prices = re.findall(r'<span class="label">([^<]*)</span><b>([^<]*)</b>', m.group(2))
+        text = [num(v) for lab, v in prices if "متن" in lab]
+        if len(text) >= 2 and text[0] is not None and text[1] is not None:
+            out[html.unescape(m.group(1))] = text[:2]
+    return out
+
+
+def gapgpt():
+    s = get("https://gapgpt.ir/platform-v2/pricing")
+    out = {}
+    for mid, _vendor, i, c, o in re.findall(r"<tr><td>([^<]+)</td><td>([^<]*)</td><td>([^<]*)</td><td>([^<]*)</td><td>([^<]*)</td>", s):
+        iv, cv, ov = num(i), num(c), num(o)
+        if iv is not None and ov is not None and "$" in i:
+            out.setdefault(mid.strip(), [iv, ov] + ([cv] if cv is not None else []))
+    return out
+
+
+ROUTE = re.compile(r"-(reserve|last-resort|abliterated)$")
+
+
+def apx24():
+    s = get("https://apx24.ir/pricing")
+    rows = []
+    for tr in re.split(r"<tr[ >]", s):  # parse one table row at a time
+        m = re.search(r'href="/models/([^"]+)".*?</td><td[^>]*>[^<]*</td>'
+                      r'<td[^>]*>([^<]*)</td><td[^>]*>([^<]*)</td><td[^>]*>([^<]*)</td>', tr, re.S)
+        if m:
+            rows.append(m.groups())
+    out = {}
+    for mid, i, o, c in rows:
+        mid = re.sub(r"-plus$", "", mid)
+        iv, ov, cv = num(i), num(o), num(c)
+        if ROUTE.search(mid) or iv is None or ov is None:
+            continue
+        out.setdefault(mid, [iv, ov] + ([cv] if cv is not None else []))
+    # dated snapshots (e.g. -0813) only when the base id is missing
+    for k in [k for k in out if re.search(r"-\d{4}$", k)]:
+        base = re.sub(r"-\d{4}$", "", k)
+        if base in out:
+            del out[k]
+        else:
+            out[base] = out.pop(k)
+    return out
+
+
+def bananaai():
+    s = get("https://api.bananaai.ir/pricing").replace('\\"', '"')
+    out = {}
+    for m in re.finditer(r'"id":"([^"]+)","object":"model","type":"chat".*?"rates":\[(.*?)\]', s, re.S):
+        rates = {r[0].lower(): float(r[1]) for r in re.findall(r'"option":"([^"]+)","credits":([\d.]+)', m.group(2))}
+        if "input" in rates and "output" in rates:
+            row = [round(rates["input"] * 1000), round(rates["output"] * 1000)]
+            if "cached input" in rates:
+                row.append(round(rates["cached input"] * 1000))
+            out.setdefault(m.group(1), row)
+    return out
+
+
+FETCHERS = {"avalai": avalai, "metis": metis, "liara": liara, "gapgpt": gapgpt, "apx24": apx24, "bananaai": bananaai}
+NOTES = {"bananaai": "Toman per 1M tokens (1 credit = 1000 Toman). Source: https://api.bananaai.ir/pricing",
+         "apx24": "Toman per 1M tokens. Source: https://apx24.ir/pricing (standard routes)"}
+
+
+def main():
+    names = sys.argv[1:] or list(FETCHERS)
+    meta = json.loads(META.read_text(encoding="utf-8")) if META.exists() else {}
+    failed = []
+    for name in names:
+        path = RAW / f"{name}.json"
+        old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        old.pop("_note", None)
+        try:
+            new = FETCHERS[name]()
+        except Exception as e:  # network, block, layout change
+            print(f"[{name}] FAILED: {e}")
+            failed.append(name)
+            continue
+        if len(new) < max(5, len(old) * 0.5):
+            print(f"[{name}] only {len(new)} models (had {len(old)}); keeping old file")
+            failed.append(name)
+            continue
+        if name == "metis":  # keep the site's raw format for metis
+            data = {k: {"i": v[0], "o": v[1], **({"c": v[2]} if len(v) > 2 else {})} for k, v in new.items()}
+        else:
+            data = dict(new)
+        if name in NOTES:
+            data = {"_note": NOTES[name], **data}
+        path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        meta[name] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        print(f"[{name}] {len(new)} models (had {len(old)})")
+    META.write_text(json.dumps(meta, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    if failed and len(failed) == len(names):
+        sys.exit("all fetchers failed")
+
+
+if __name__ == "__main__":
+    main()
