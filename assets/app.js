@@ -88,6 +88,7 @@ const PLANS = [
   ["بنانا","—","بدون اشتراک","حداقل شارژ ۵۰۰ هزار تومان",""]
 ];
 const LIARA_PLAN = 825000;
+const DEFAULT_MODEL = "claude-opus-5-5";
 const DEFAULT_RATE = 300000;
 
 const $ = s => document.querySelector(s);
@@ -183,7 +184,8 @@ function renderCalc() {
     ms.forEach(m => (groups[m.family] ||= []).push(m));
     sel.innerHTML = Object.entries(groups).map(([f, list]) =>
       `<optgroup label="${FAMILIES[f] || f}">${list.map(m => `<option value="${m.id}">${prettyName(m.id)}</option>`).join("")}</optgroup>`).join("");
-    sel.value = localStorage.getItem("cModel") || (ms.find(m => m.id === "claude-sonnet-5-5") || ms[0]).id;
+    const want = new URLSearchParams(location.search).get("model");
+    sel.value = (ms.find(m => m.id === want) || ms.find(m => m.id === DEFAULT_MODEL) || ms[0]).id;
   }
   const m = state.data.models.find(x => x.id === sel.value);
   const inM = Math.max(0, toNum($("#c-in").value) || 0), outM = Math.max(0, toNum($("#c-out").value) || 0);
@@ -211,7 +213,6 @@ function renderCalc() {
     const dy = b - li.getBoundingClientRect().top; if (Math.abs(dy) < 1) return;
     li.animate([{transform: `translateY(${dy}px)`}, {transform: "none"}], {duration: 320, easing: "cubic-bezier(.77,0,.175,1)"});
   });
-  localStorage.setItem("cModel", sel.value);
 }
 
 function renderTable() {
@@ -338,8 +339,7 @@ function init(data, live) {
   const fams = [...new Set(data.models.map(m => m.family))];
   $("#fam").innerHTML += fams.map(f => `<option value="${f}">${FAMILIES[f] || f}</option>`).join("");
   renderStats(); renderPlans(); renderFilter();
-  const qm = new URLSearchParams(location.search).get("model");
-  if (qm && state.data.models.some(m => m.id === qm)) localStorage.setItem("cModel", qm);
+  localStorage.removeItem("cModel");
   renderAll();
   $("#prov-filter").addEventListener("click", e => {
     const b = e.target.closest("button[data-p]"); if (!b) return;
