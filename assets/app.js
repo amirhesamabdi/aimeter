@@ -91,6 +91,8 @@ const LIARA_PLAN = 825000;
 const DEFAULT_RATE = 300000;
 
 const $ = s => document.querySelector(s);
+// accept Persian/Arabic digits and separators in number boxes
+const toNum = v => parseFloat(String(v).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٬,\s]/g, "").replace(/[٫\/]/g, "."));
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fa = new Intl.NumberFormat("fa-IR");
 const fa2 = new Intl.NumberFormat("fa-IR", {maximumFractionDigits: 2});
@@ -133,6 +135,12 @@ function show(tomanVal, compact) {
   if (compact && tomanVal >= 1e6) return fa2.format(tomanVal / 1e6) + " میلیون";
   if (compact && tomanVal >= 1e4) return fa.format(Math.round(tomanVal / 1000)) + " هزار";
   return fa.format(Math.round(tomanVal));
+}
+function showK(t) { // table cells: thousand toman, or USD
+  if (t == null) return "—";
+  if (state.cur === "usd") { const u = t / state.rate; return "$" + (u >= 100 ? u.toFixed(0) : u >= 1 ? u.toFixed(2) : u.toPrecision(2)); }
+  const k = t / 1000;
+  return k >= 10 ? fa.format(Math.round(k)) : fa.format(Math.round(k * 10) / 10);
 }
 function moneyLong(t) {
   if (state.cur === "usd") return "$" + (t / state.rate).toLocaleString("en-US", {maximumFractionDigits: 2});
@@ -178,7 +186,7 @@ function renderCalc() {
     sel.value = localStorage.getItem("cModel") || (ms.find(m => m.id === "claude-sonnet-5-5") || ms[0]).id;
   }
   const m = state.data.models.find(x => x.id === sel.value);
-  const inM = Math.max(0, +$("#c-in").value || 0), outM = Math.max(0, +$("#c-out").value || 0);
+  const inM = Math.max(0, toNum($("#c-in").value) || 0), outM = Math.max(0, toNum($("#c-out").value) || 0);
   const addLiara = $("#c-liara").checked;
   const rows = act().map(p => {
     const i = toman(m, p, 0), o = toman(m, p, 1);
@@ -229,30 +237,30 @@ function renderTable() {
     ms = ms.slice().sort((a, b) => prettyName(a.id).localeCompare(prettyName(b.id), "en", {numeric: true}));
   }
   $("#prices thead").innerHTML = `<tr><th data-sort="">مدل<small>شناسه</small></th><th class="cheap-h" data-sort="">ارزان‌ترین<small>بین سرویس‌های روشن</small></th>${cols.map(p =>
-    `<th data-sort="${p}" title="مرتب‌سازی بر اساس ارزانی در ${PROVIDERS[p].name}">${PROVIDERS[p].name}${state.sort === p ? " ▾" : ""}<small>${PROVIDERS[p].tag}</small></th>`).join("")}</tr>`;
+    `<th data-sort="${p}" title="مرتب‌سازی بر اساس ارزانی در ${PROVIDERS[p].name}">${PROVIDERS[p].name}${state.sort === p ? " ▾" : ""}</th>`).join("")}</tr>`;
   const html = ms.slice(0, 400).map(m => {
     const bl = cols.map(p => blended(m, p));
     const valid = bl.filter((v, i) => v != null && !isSus(m, cols[i]));
     const min = valid.length > 1 ? Math.min(...valid) : null;
     const offI = official(m, 0);
-    const nm = hasPage(m) ? `<a href="models/${m.id}/">${prettyName(m.id)}</a>` : prettyName(m.id);
+    const nm = hasPage(m) ? `<a href="models/${m.id}/"><bdi>${prettyName(m.id)}</bdi></a>` : `<bdi>${prettyName(m.id)}</bdi>`;
     const inf = info(m);
-    const cheap = inf ? `<td class="cheap"><a href="${link(inf.best.p)}" rel="noopener sponsored" target="_blank">${PROVIDERS[inf.best.p].name}</a><span class="p">${show(toman(m, inf.best.p, 0), true)} / ${show(toman(m, inf.best.p, 1), true)}</span>${inf.n > 1 && inf.save >= 0.01 ? `<span class="save">${fa.format(Math.round(inf.save * 100))}٪ ارزان‌تر از گران‌ترین</span>` : inf.n === 1 ? `<span class="save">فقط یک سرویس</span>` : ""}</td>` : `<td class="cheap na">—</td>`;
+    const cheap = inf ? `<td class="cheap" data-label="ارزان‌ترین"><a href="${link(inf.best.p)}" rel="noopener sponsored" target="_blank">${PROVIDERS[inf.best.p].name}</a><span class="p">${showK(toman(m, inf.best.p, 0))} / ${showK(toman(m, inf.best.p, 1))}</span>${inf.n > 1 && inf.save >= 0.01 ? `<span class="save">${fa.format(Math.round(inf.save * 100))}٪ ارزان‌تر از گران‌ترین</span>` : inf.n === 1 ? `<span class="save">فقط یک سرویس</span>` : ""}</td>` : `<td class="cheap na">—</td>`;
     return `<tr><td class="model">${nm}<small>${m.id}</small></td>${cheap}${cols.map((p, i) => {
       const iv = toman(m, p, 0), ov = toman(m, p, 1);
-      if (iv == null) return `<td class="na">—</td>`;
+      if (iv == null) return `<td class="na" data-label="${PROVIDERS[p].name}">—</td>`;
       let diff = "";
       if (offI && m.p[p]) {
         const usdIn = state.data.currency[p] === "usd" ? m.p[p][0] : m.p[p][0] / state.rate;
         const pct = Math.round((usdIn / offI - 1) * 100);
-        if (Math.abs(pct) >= 3) diff = `<span class="diff ${pct > 0 ? "up" : ""}">${pct > 0 ? "+" : "−"}${fa.format(Math.abs(pct))}٪ نسبت به رسمی</span>`;
+        if (Math.abs(pct) >= 3) diff = `${fa.format(Math.abs(pct))}٪ ${pct > 0 ? "گران‌تر" : "ارزان‌تر"} از قیمت رسمی`;
       }
       const sus = isSus(m, p);
-      return `<td class="${!sus && bl[i] === min ? "best" : ""}${sus ? " sus" : ""}"><span class="p i">${show(iv, true)}</span><span class="p o">${show(ov, true)}</span>${sus ? FLAG : diff}</td>`;
+      return `<td class="${!sus && bl[i] === min ? "best" : ""}${sus ? " sus" : ""}" data-label="${PROVIDERS[p].name}"${diff ? ` title="${diff}"` : ""}><span class="p i">${showK(iv)}</span><span class="p o">${showK(ov)}</span>${sus ? FLAG : ""}</td>`;
     }).join("")}</tr>`;
   }).join("");
   $("#prices tbody").innerHTML = html || `<tr><td colspan="${cols.length + 2}">مدلی پیدا نشد.</td></tr>`;
-  $("#count").textContent = `${fa.format(ms.length)} مدل نمایش داده شد. ردیف بالا در هر خانه قیمت ورودی و ردیف پایین قیمت خروجی است. «ارزان‌ترین» با فرض سه توکن ورودی به ازای هر توکن خروجی سنجیده شده.`;
+  $("#count").textContent = `${fa.format(ms.length)} مدل. ${state.cur === "usd" ? "قیمت‌ها به دلار" : "قیمت‌ها به هزار تومان"} برای هر یک میلیون توکن؛ عدد بالا ورودی و عدد پایین خروجی است. «ارزان‌ترین» با فرض سه توکن ورودی به ازای هر توکن خروجی سنجیده شده. برای دیدن اختلاف با قیمت رسمی، نشانگر را روی هر خانه نگه دارید.`;
 }
 
 function renderCards() {
@@ -271,7 +279,7 @@ function renderCards() {
     ratios.sort((a, b) => a - b);
     const med = ratios.length ? ratios[Math.floor(ratios.length / 2)] : 1;
     const pct = Math.round((med - 1) * 100);
-    const ratioTxt = p === "avalai" ? "برابر رسمی" : pct === 0 ? "برابر رسمی" : `${pct > 0 ? "+" : "−"}${fa.format(Math.abs(pct))}٪`;
+    const ratioTxt = p === "avalai" ? "برابر رسمی" : pct === 0 ? "برابر رسمی" : `<span class="signed"><span class="sgn">${pct > 0 ? "+" : "−"}</span><span>${fa.format(Math.abs(pct))}٪</span></span>`;
     const cls = p !== "avalai" && pct <= -3 ? "low" : pct >= 3 ? "high" : "";
     return `<article class="card">
       <h3><span>${P.name} <bdi>${P.latin}</bdi></span><a href="${link(p)}" rel="noopener sponsored" target="_blank">ورود به سایت</a></h3>
@@ -293,7 +301,7 @@ function renderCards() {
 
 function renderPlans() {
   $("#plans-table").innerHTML = `<thead><tr><th>سرویس</th><th>پلن</th><th>قیمت ماهانه (تومان)</th><th>مدل‌ها / پوشش</th><th>توضیح</th></tr></thead><tbody>${
-    PLANS.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="pv">${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("")}</tbody>`;
+    PLANS.map(r => `<tr><td data-label="سرویس">${r[0]}</td><td data-label="پلن">${r[1]}</td><td class="pv" data-label="قیمت ماهانه (تومان)">${r[2]}</td><td data-label="مدل‌ها / پوشش">${r[3]}</td><td data-label="توضیح">${r[4] || "—"}</td></tr>`).join("")}</tbody>`;
 }
 
 function renderFilter() {
@@ -315,7 +323,7 @@ function renderRateSrc() {
   const r = $("#rate-reset");
   if (r) r.addEventListener("click", () => {
     localStorage.removeItem("rateManual"); localStorage.removeItem("rate");
-    state.rate = LIVE.usd; $("#rate").value = state.rate; renderRateSrc(); renderAll();
+    state.rate = LIVE.usd; $("#rate").value = fa.format(state.rate); renderRateSrc(); renderAll();
   });
 }
 
@@ -325,7 +333,7 @@ function init(data, live) {
   const saved = +localStorage.getItem("rate");
   state.rate = localStorage.getItem("rateManual") === "1" && saved >= 1000 ? saved : (LIVE ? LIVE.usd : DEFAULT_RATE);
   renderRateSrc();
-  $("#rate").value = state.rate;
+  $("#rate").value = fa.format(state.rate);
   document.querySelectorAll(".seg button").forEach(b => b.classList.toggle("on", b.dataset.cur === state.cur));
   const fams = [...new Set(data.models.map(m => m.family))];
   $("#fam").innerHTML += fams.map(f => `<option value="${f}">${FAMILIES[f] || f}</option>`).join("");
@@ -349,7 +357,7 @@ function init(data, live) {
   const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), {rootMargin: "0px 0px -8% 0px"});
   document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 
-  $("#rate").addEventListener("input", e => { const v = +e.target.value; if (v >= 1000) { state.rate = v; localStorage.setItem("rate", v); localStorage.setItem("rateManual", "1"); renderRateSrc(); renderAll(); } });
+  $("#rate").addEventListener("input", e => { const v = toNum(e.target.value); if (v >= 1000) { state.rate = v; localStorage.setItem("rate", v); localStorage.setItem("rateManual", "1"); renderRateSrc(); renderAll(); } });
   document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
     state.cur = b.dataset.cur; localStorage.setItem("cur", state.cur);
     document.querySelectorAll(".seg button").forEach(x => x.classList.toggle("on", x === b)); renderAll();

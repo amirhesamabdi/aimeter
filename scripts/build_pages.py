@@ -65,7 +65,7 @@ HEAD = """<!DOCTYPE html>
 <script>(()=>{{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}})()</script>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/style.css?v=202611291702">
+<link rel="stylesheet" href="/assets/style.css?v=202611291708">
 {ld}
 </head>
 <body>
@@ -154,9 +154,9 @@ def main():
         for idx, r in enumerate(rows):
             pn = P[r["p"]][0]
             badge = '<span class="flag" title="این عدد با قیمت معمول همین سرویس جور نیست؛ احتمالاً در سایت سرویس اشتباه درج شده">عدد مشکوک</span>' if r["sus"] else ""
-            trs.append(f'<tr class="{"best" if r is best else ""}"><td><a href="/go/{r["p"]}/" rel="sponsored noopener" target="_blank">{pn}</a>{badge}</td>'
-                       f'<td class="num">{fa_toman(r["i"])}</td><td class="num">{fa_toman(r["o"])}</td>'
-                       f'<td class="num">{fa_toman(r["c"]) if r["c"] else "—"}</td><td class="num"><b>{fa_toman(r["month"])}</b></td></tr>')
+            trs.append(f'<tr class="{"best" if r is best else ""}"><td class="svc"><a href="/go/{r["p"]}/" rel="sponsored noopener" target="_blank">{pn}</a>{badge}</td>'
+                       f'<td class="num" data-label="ورودی">{fa_toman(r["i"])}</td><td class="num" data-label="خروجی">{fa_toman(r["o"])}</td>'
+                       f'<td class="num" data-label="ورودی کش‌شده">{fa_toman(r["c"]) if r["c"] else "—"}</td><td class="num" data-label="هزینهٔ نمونهٔ ماهانه"><b>{fa_toman(r["month"])}</b></td></tr>')
         related = [x for x in by_family.get(m["family"], []) if x is not m][:12]
         body = f"""<section class="wrap page-hero">
 <nav class="crumbs" aria-label="مسیر"><a href="/">ای‌آی‌متر</a><span>/</span><a href="/models/">مدل‌ها</a><span>/</span><span>{html.escape(name)}</span></nav>

@@ -20,7 +20,7 @@
 <script>(()=>{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t})()</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=202611291702">
+<link rel="stylesheet" href="assets/style.css?v=202611291708">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"ای‌آی‌متر","url":"https://aimeter.ir/","inLanguage":"fa-IR","description":"مقایسهٔ قیمت API هوش مصنوعی در سرویس‌های ایرانی"}
 </script>
@@ -63,7 +63,7 @@
   <section class="rate-bar">
     <div class="wrap rate-in">
       <label for="rate">نرخ دلار برای تبدیل (تومان)</label>
-      <input id="rate" type="number" inputmode="numeric" min="1000" step="1000" dir="ltr">
+      <input id="rate" type="text" inputmode="numeric" autocomplete="off">
       <span class="hint" id="rate-src">سرویس‌هایی که قیمت دلاری اعلام می‌کنند با این نرخ به تومان تبدیل می‌شوند.</span>
       <div class="seg" role="group" aria-label="واحد نمایش">
         <span class="seg-ind" aria-hidden="true"></span>
@@ -82,10 +82,10 @@
           <select id="c-model"></select>
         </label>
         <label>توکن ورودی در ماه (میلیون)
-          <input id="c-in" type="number" min="0" step="0.5" value="10" dir="ltr">
+          <input id="c-in" type="text" inputmode="decimal" autocomplete="off" value="۱۰">
         </label>
         <label>توکن خروجی در ماه (میلیون)
-          <input id="c-out" type="number" min="0" step="0.5" value="2" dir="ltr">
+          <input id="c-out" type="text" inputmode="decimal" autocomplete="off" value="۲">
         </label>
         <label class="check"><input id="c-liara" type="checkbox" checked> اشتراک ماهانهٔ لیارا (۸۲۵ هزار تومان) را هم حساب کن</label>
         <p class="tiny">لیارا علاوه بر هزینهٔ توکن یک اشتراک ثابت ماهانه می‌گیرد که بدون آن نمی‌شود از API استفاده کرد. ارزان‌ترین اشتراکش (به اسم «میرزاخانی») ۸۲۵ هزار تومان در ماه است. بقیهٔ سرویس‌ها چنین هزینهٔ ثابتی ندارند.</p>
@@ -95,11 +95,11 @@
     </div>
   </section>
 
-  <section id="table" class="wrap block reveal">
+  <section id="table" class="wrap wide block reveal">
     <h2>جدول کامل قیمت مدل‌ها</h2>
-    <p class="sub">قیمت هر یک میلیون توکن، ورودی / خروجی. ستون «ارزان‌ترین» برای هر مدل سرویس ارزان‌تر را نشان می‌دهد و همان خانه در جدول هم سبز شده است. با منوی مرتب‌سازی یا کلیک روی نام هر سرویس، جدول را مرتب کنید.</p>
+    <p class="sub">قیمت هر یک میلیون توکن به هزار تومان، ورودی / خروجی. ستون «ارزان‌ترین» برای هر مدل سرویس ارزان‌تر را نشان می‌دهد و همان خانه در جدول هم سبز شده است. با منوی مرتب‌سازی یا کلیک روی نام هر سرویس، جدول را مرتب کنید.</p>
     <div class="filters">
-      <input id="q" type="search" placeholder="جست‌وجوی مدل، مثلاً claude یا gpt-6" dir="auto">
+      <input id="q" type="search" placeholder="جست‌وجوی مدل، مثلاً claude یا gpt-6" dir="rtl">
       <select id="fam"><option value="">همهٔ سازنده‌ها</option></select>
       <select id="order" aria-label="مرتب‌سازی">
         <option value="">ترتیب پیش‌فرض</option>
@@ -158,6 +158,6 @@
   </div>
 </footer>
 
-<script src="assets/app.js?v=202611291702" defer></script>
+<script src="assets/app.js?v=202611291708" defer></script>
 </body>
 </html>
