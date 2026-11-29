@@ -40,3 +40,15 @@ python scripts/build_data.py
 ```
 python -m http.server 8123
 ```
+
+## نرخ دلار
+
+نرخ بازار آزاد هر ۳ ساعت با GitHub Actions (`.github/workflows/rate.yml`) از سرور MCP عمومی [ارزبین](https://www.arzbin.com) گرفته و در `data/rate.json` ذخیره می‌شود. اجرای دستی:
+
+```
+python scripts/fetch_rate.py
+```
+
+## DNS (آروان‌کلاد)
+
+دامنه روی آروان‌کلاد است با ابر روشن: رکورد A برای `@` به `185.199.108.153` و CNAME برای `www` به `amirhesamabdi.github.io`، پروتکل سرور اصلی HTTP. گزینهٔ Enforce HTTPS در تنظیمات Pages گیت‌هاب باید خاموش بماند، وگرنه حلقهٔ ریدایرکت پیش می‌آید. HTTPS را آروان در لبه می‌دهد.

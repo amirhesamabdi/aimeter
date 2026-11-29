@@ -253,3 +253,4 @@ details[open]::details-content{block-size:auto}
   .reveal{opacity:1;transform:none;filter:none}
 }
 @media (max-width:640px){.top nav{display:none}.hero{padding-top:48px}.stat{min-width:0;padding:6px 10px}.stat b{font-size:22px}}
+.linkish{font:inherit;color:var(--brand-text);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}

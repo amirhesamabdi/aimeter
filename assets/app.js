@@ -88,7 +88,7 @@ const PLANS = [
   ["بنانا","—","بدون اشتراک","حداقل شارژ ۵۰۰ هزار تومان",""]
 ];
 const LIARA_PLAN = 825000;
-const DEFAULT_RATE = 235000;
+const DEFAULT_RATE = 300000;
 
 const $ = s => document.querySelector(s);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -97,7 +97,8 @@ const fa2 = new Intl.NumberFormat("fa-IR", {maximumFractionDigits: 2});
 const fa4 = new Intl.NumberFormat("fa-IR", {maximumSignificantDigits: 3});
 let REF = {};
 const link = p => REF[p] || PROVIDERS[p].url;
-const state = {rate: +(localStorage.getItem("rate") || DEFAULT_RATE), cur: localStorage.getItem("cur") || "toman", sort: null, data: null};
+let LIVE = null;
+const state = {rate: DEFAULT_RATE, cur: localStorage.getItem("cur") || "toman", sort: null, data: null};
 
 const BRAND = {gpt:"GPT", deepseek:"DeepSeek", glm:"GLM", mimo:"MiMo", minimax:"MiniMax", qwen:"Qwen", kimi:"Kimi", llama:"Llama", grok:"Grok", claude:"Claude", gemini:"Gemini", gemma:"Gemma", sonar:"Sonar", mistral:"Mistral", muse:"Muse"};
 function prettyName(id) {
@@ -274,8 +275,28 @@ function renderPlans() {
 
 function renderAll() { renderHero(); renderCalc(); renderTable(); renderCards(); }
 
-function init(data) {
+function renderRateSrc() {
+  const el = $("#rate-src");
+  const base = "قیمت‌های دلاری با این نرخ به تومان تبدیل می‌شوند؛ نرخ شارژ هر سرویس را در پنل خودش ببینید.";
+  if (!LIVE) { el.textContent = base; return; }
+  const when = new Date(LIVE.at).toLocaleString("fa-IR", {dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Tehran"});
+  const manual = localStorage.getItem("rateManual") === "1";
+  el.innerHTML = manual
+    ? `نرخ دستی شماست. نرخ روز بازار آزاد ${fa.format(LIVE.usd)} تومان است. <button type="button" class="linkish" id="rate-reset">برگرد به نرخ روز</button>`
+    : `نرخ روز بازار آزاد از <a href="${LIVE.url}" target="_blank" rel="noopener">ارزبین</a> (میانگین خرید و فروش، ${when}). ${base}`;
+  const r = $("#rate-reset");
+  if (r) r.addEventListener("click", () => {
+    localStorage.removeItem("rateManual"); localStorage.removeItem("rate");
+    state.rate = LIVE.usd; $("#rate").value = state.rate; renderRateSrc(); renderAll();
+  });
+}
+
+function init(data, live) {
   state.data = data;
+  LIVE = live && live.usd > 50000 ? live : null;
+  const saved = +localStorage.getItem("rate");
+  state.rate = localStorage.getItem("rateManual") === "1" && saved >= 1000 ? saved : (LIVE ? LIVE.usd : DEFAULT_RATE);
+  renderRateSrc();
   $("#rate").value = state.rate;
   document.querySelectorAll(".seg button").forEach(b => b.classList.toggle("on", b.dataset.cur === state.cur));
   const fams = [...new Set(data.models.map(m => m.family))];
@@ -290,7 +311,7 @@ function init(data) {
   const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), {rootMargin: "0px 0px -8% 0px"});
   document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 
-  $("#rate").addEventListener("input", e => { const v = +e.target.value; if (v >= 1000) { state.rate = v; localStorage.setItem("rate", v); renderAll(); } });
+  $("#rate").addEventListener("input", e => { const v = +e.target.value; if (v >= 1000) { state.rate = v; localStorage.setItem("rate", v); localStorage.setItem("rateManual", "1"); renderRateSrc(); renderAll(); } });
   document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
     state.cur = b.dataset.cur; localStorage.setItem("cur", state.cur);
     document.querySelectorAll(".seg button").forEach(x => x.classList.toggle("on", x === b)); renderAll();
@@ -311,8 +332,9 @@ $("#theme").addEventListener("click", () => {
 
 Promise.all([
   fetch("data/prices.json").then(r => r.json()),
-  fetch("data/referrals.json").then(r => r.ok ? r.json() : {}).catch(() => ({}))
-]).then(([d, ref]) => { for (const [k, v] of Object.entries(ref)) if (typeof v === "string" && /^https:\/\//.test(v)) REF[k] = v; init(d); }).catch(() => {
+  fetch("data/referrals.json").then(r => r.ok ? r.json() : {}).catch(() => ({})),
+  fetch("data/rate.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null)
+]).then(([d, ref, live]) => { for (const [k, v] of Object.entries(ref)) if (typeof v === "string" && /^https:\/\//.test(v)) REF[k] = v; init(d, live); }).catch(() => {
   $("#c-out-list").innerHTML = "<li>بارگذاری داده‌ها ناموفق بود. صفحه را دوباره باز کنید.</li>";
 });
 })();
