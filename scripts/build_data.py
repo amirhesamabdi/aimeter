@@ -39,7 +39,7 @@ def family(mid):
 def load_avalai(offline: bool):
     path = RAW / "avalai.json"
     if not offline:
-        req = urllib.request.Request("https://api.avalai.ir/public/models", headers={"User-Agent": "aimeter-bot"})
+        req = urllib.request.Request("https://api.avalai.ir/public/models", headers={"User-Agent": "aimeter"})
         with urllib.request.urlopen(req, timeout=60) as r:
             data = json.load(r)
         compact = {}

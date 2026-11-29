@@ -9,7 +9,7 @@ from pathlib import Path
 
 URL = "https://hub.arzbin.com/mcp"
 OUT = Path(__file__).resolve().parent.parent / "data" / "rate.json"
-HEADERS = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream", "User-Agent": "aimeter-rate/1.0"}
+HEADERS = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream", "User-Agent": "aimeter/1.0"}
 
 
 def rpc(payload, session=None):
@@ -37,7 +37,7 @@ def rpc(payload, session=None):
 
 def main():
     _, sid = rpc({"jsonrpc": "2.0", "id": 1, "method": "initialize",
-                  "params": {"protocolVersion": "2025-03-26", "capabilities": {}, "clientInfo": {"name": "aimeter-rate", "version": "1"}}})
+                  "params": {"protocolVersion": "2025-03-26", "capabilities": {}, "clientInfo": {"name": "aimeter", "version": "1"}}})
     rpc({"jsonrpc": "2.0", "method": "notifications/initialized"}, sid)
     res, _ = rpc({"jsonrpc": "2.0", "id": 2, "method": "tools/call",
                   "params": {"name": "get_latest_fiat_rates", "arguments": {"codes": ["USD"]}}}, sid)
