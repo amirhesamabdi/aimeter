@@ -2,7 +2,7 @@ name: Update prices
 
 on:
   schedule:
-    - cron: "17 */3 * * *"   # dollar rate every 3 hours; model prices on the 00:17 UTC run
+    - cron: "23 * * * *"   # dollar rate every hour; model prices on the 00:23 UTC run (03:53 Tehran)
   workflow_dispatch:
 
 permissions:

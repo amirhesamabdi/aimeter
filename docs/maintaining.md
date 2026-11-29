@@ -16,7 +16,7 @@
 
 ## به‌روزرسانی قیمت‌ها
 
-اکشن `.github/workflows/update.yml` هر ۳ ساعت نرخ دلار و هر روز (ساعت ۳:۴۷ تهران) قیمت مدل‌ها را می‌گیرد، داده و صفحه‌ها را می‌سازد و commit می‌کند. اجرای دستی:
+اکشن `.github/workflows/update.yml` هر ساعت نرخ دلار و هر روز (ساعت ۳:۵۳ تهران) قیمت مدل‌ها را می‌گیرد، داده و صفحه‌ها را می‌سازد و commit می‌کند. اجرای دستی:
 
 ```
 python scripts/fetch_rate.py
@@ -49,7 +49,7 @@ python -m http.server 8123
 
 ## نرخ دلار
 
-نرخ بازار آزاد هر ۳ ساعت با GitHub Actions (`.github/workflows/rate.yml`) از سرور MCP عمومی [ارزبین](https://www.arzbin.com) گرفته و در `data/rate.json` ذخیره می‌شود. اجرای دستی:
+نرخ بازار آزاد هر ساعت با GitHub Actions (`.github/workflows/rate.yml`) از سرور MCP عمومی [ارزبین](https://www.arzbin.com) گرفته و در `data/rate.json` ذخیره می‌شود. اجرای دستی:
 
 ```
 python scripts/fetch_rate.py
