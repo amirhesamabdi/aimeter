@@ -331,8 +331,8 @@ $("#theme").addEventListener("click", () => {
 });
 
 Promise.all([
-  fetch("data/prices.json").then(r => r.json()),
-  fetch("data/referrals.json").then(r => r.ok ? r.json() : {}).catch(() => ({})),
+  fetch("data/prices.json", {cache: "no-cache"}).then(r => r.json()),
+  fetch("data/referrals.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({})),
   fetch("data/rate.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null)
 ]).then(([d, ref, live]) => { for (const [k, v] of Object.entries(ref)) if (typeof v === "string" && /^https:\/\//.test(v)) REF[k] = v; init(d, live); }).catch(() => {
   $("#c-out-list").innerHTML = "<li>بارگذاری داده‌ها ناموفق بود. صفحه را دوباره باز کنید.</li>";
