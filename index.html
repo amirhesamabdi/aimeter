@@ -11,7 +11,9 @@
 <meta property="og:description" content="قیمت هر مدل را در هشت سرویس ایرانی کنار هم ببینید و هزینهٔ ماهانه‌تان را حساب کنید.">
 <meta property="og:url" content="https://aimeter.ir/">
 <meta property="og:locale" content="fa_IR">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#060807" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)">
+<script>(()=>{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t})()</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
@@ -33,15 +35,24 @@
       <a href="#plans">اشتراک‌ها</a>
       <a href="#faq">پرسش‌ها</a>
     </nav>
+    <button class="icon-btn" id="theme" type="button" aria-label="تغییر حالت روشن و تیره">
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
   </div>
 </header>
 
 <main>
   <section class="hero wrap">
-    <h1>قیمت API هوش مصنوعی را در سرویس‌های ایرانی کنار هم ببینید</h1>
+    <a class="pill" href="#table"><span class="dot"></span>قیمت‌های <span id="updated">…</span> · <span id="pill-count">…</span> سرویس<span class="arrow" aria-hidden="true">←</span></a>
+    <h1><em>ارزان‌ترین</em> سرویس ایرانی برای API هوش مصنوعی را پیدا کنید</h1>
     <p class="lead">یک مدل در سرویس‌های مختلف ایرانی قیمت‌های خیلی متفاوتی دارد. ای‌آی‌متر قیمت‌ها را از صفحه‌های رسمی خود سرویس‌ها جمع کرده و به تومان کنار هم گذاشته تا بدون حدس‌زدن انتخاب کنید.</p>
+    <div class="cta">
+      <a class="btn primary" href="#calc">هزینه‌ام را حساب کن <span aria-hidden="true">←</span></a>
+      <a class="btn ghost" href="#table">جدول قیمت‌ها</a>
+    </div>
+    <div class="hero-cards" id="hero-cards" aria-label="نمونهٔ ارزان‌ترین قیمت‌ها"></div>
     <div class="stats" id="stats"></div>
-    <p class="updated">آخرین به‌روزرسانی قیمت‌ها: <strong id="updated">…</strong></p>
   </section>
 
   <section class="rate-bar">
@@ -50,13 +61,14 @@
       <input id="rate" type="number" inputmode="numeric" min="1000" step="1000" dir="ltr">
       <span class="hint">سرویس‌هایی که قیمت دلاری اعلام می‌کنند با این نرخ به تومان تبدیل می‌شوند. نرخ واقعی هر سرویس را در پنل خودش ببینید.</span>
       <div class="seg" role="group" aria-label="واحد نمایش">
+        <span class="seg-ind" aria-hidden="true"></span>
         <button type="button" data-cur="toman" class="on">تومان</button>
         <button type="button" data-cur="usd">دلار</button>
       </div>
     </div>
   </section>
 
-  <section id="calc" class="wrap block">
+  <section id="calc" class="wrap block reveal">
     <h2>هزینهٔ ماهانهٔ شما در هر سرویس چقدر می‌شود؟</h2>
     <p class="sub">مدل و میزان مصرفتان را وارد کنید. ارزان‌ترین گزینه بالای فهرست می‌آید.</p>
     <div class="calc">
@@ -77,7 +89,7 @@
     </div>
   </section>
 
-  <section id="table" class="wrap block">
+  <section id="table" class="wrap block reveal">
     <h2>جدول کامل قیمت مدل‌ها</h2>
     <p class="sub">قیمت هر یک میلیون توکن، ورودی / خروجی. ارزان‌ترین سرویس هر ردیف پررنگ شده است.</p>
     <div class="filters">
@@ -94,13 +106,13 @@
     <p class="tiny" id="count"></p>
   </section>
 
-  <section id="providers" class="wrap block">
+  <section id="providers" class="wrap block reveal">
     <h2>سرویس‌ها از نزدیک</h2>
     <p class="sub">«نسبت به تعرفهٔ رسمی» میانگین قیمت هر سرویس روی مدل‌های مشترک است، در مقایسه با تعرفهٔ رسمی سازندهٔ مدل و با نرخ دلاری که بالا تنظیم کرده‌اید.</p>
     <div class="cards" id="cards"></div>
   </section>
 
-  <section id="plans" class="wrap block">
+  <section id="plans" class="wrap block reveal">
     <h2>اشتراک‌ها و پلن‌های ماهانه</h2>
     <p class="sub">برای چت روزمره، اشتراک ماهانه معمولاً از پرداخت توکنی ساده‌تر است. برای برنامه‌نویسی و محصول، API به ازای مصرف.</p>
     <div class="table-wrap">
@@ -108,7 +120,7 @@
     </div>
   </section>
 
-  <section id="faq" class="wrap block">
+  <section id="faq" class="wrap block reveal">
     <h2>پرسش‌های رایج</h2>
     <details><summary>این قیمت‌ها از کجا آمده‌اند؟</summary>
       <p>همهٔ اعداد از صفحه‌های تعرفهٔ رسمی خود سرویس‌ها خوانده شده است. منبع هر سرویس در کارت همان سرویس لینک شده. قیمت‌ها زیاد تغییر می‌کنند، پس پیش از خرید عدد نهایی را در سایت خود سرویس ببینید.</p></details>

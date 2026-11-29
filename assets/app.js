@@ -91,6 +91,7 @@ const LIARA_PLAN = 825000;
 const DEFAULT_RATE = 235000;
 
 const $ = s => document.querySelector(s);
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fa = new Intl.NumberFormat("fa-IR");
 const fa2 = new Intl.NumberFormat("fa-IR", {maximumFractionDigits: 2});
 const fa4 = new Intl.NumberFormat("fa-IR", {maximumSignificantDigits: 3});
@@ -144,6 +145,20 @@ function renderStats() {
   $("#updated").textContent = state.data.updated.replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]).replace(/-/g, "/");
 }
 
+function renderHero() {
+  const picks = ["claude-sonnet-5-5", "gpt-6-1-sol", "gemini-3-8-flash"];
+  $("#pill-count").textContent = fa.format(ORDER.length);
+  $("#hero-cards").innerHTML = picks.map(id => {
+    const m = state.data.models.find(x => x.id === id); if (!m) return "";
+    const rows = ORDER.map(p => ({p, b: blended(m, p), o: toman(m, p, 1)})).filter(r => r.b != null).sort((a, b) => a.b - b.b);
+    const best = rows[0], worst = rows[rows.length - 1];
+    const save = Math.round((1 - best.b / worst.b) * 100);
+    return `<a class="hcard" href="#calc" data-model="${id}"><span class="k">ارزان‌ترین برای</span><span class="m">${prettyName(id)}</span>
+      <span class="v">${show(best.o, true)} <small>${state.cur === "usd" ? "" : "تومان "}/ میلیون توکن خروجی</small></span>
+      <span class="who">${PROVIDERS[best.p].name}</span><span class="save">${fa.format(save)}٪ ارزان‌تر از گران‌ترین سرویس</span></a>`;
+  }).join("");
+}
+
 function renderCalc() {
   const sel = $("#c-model");
   if (!sel.options.length) {
@@ -167,12 +182,20 @@ function renderCalc() {
   }).sort((a, b) => (a.cost == null) - (b.cost == null) || a.cost - b.cost);
   const max = Math.max(...rows.map(r => r.cost || 0)) || 1;
   const best = rows[0].cost;
-  $("#c-out-list").innerHTML = rows.map((r, idx) => {
+  const list = $("#c-out-list");
+  const before = {};
+  list.querySelectorAll("li[data-p]").forEach(li => before[li.dataset.p] = li.getBoundingClientRect().top);
+  list.innerHTML = rows.map((r, idx) => {
     const P = PROVIDERS[r.p];
-    if (r.cost == null) return `<li class="na"><span class="rank">–</span><span class="name">${P.name}<small>این مدل را ارائه نمی‌دهد</small></span><span class="cost">—</span></li>`;
+    if (r.cost == null) return `<li class="na" data-p="${r.p}"><span class="rank">–</span><span class="name">${P.name}<small>این مدل را ارائه نمی‌دهد</small></span><span class="cost">—</span></li>`;
     const extra = idx === 0 ? "ارزان‌ترین" : best > 0 ? `${fa.format(Math.round((r.cost / best - 1) * 100))}٪ گران‌تر از ارزان‌ترین` : "";
-    return `<li class="${idx === 0 ? "first" : ""}"><span class="bar" style="width:${(r.cost / max * 100).toFixed(1)}%"></span><span class="rank">${fa.format(idx + 1)}</span><span class="name"><a href="${link(r.p)}" rel="noopener sponsored" target="_blank">${P.name}</a> <bdi>${P.latin}</bdi><small>${extra}${r.p === "liara" && addLiara ? " · با هزینهٔ پلن" : ""}</small></span><span class="cost">${moneyLong(r.cost)}</span></li>`;
+    return `<li class="${idx === 0 ? "first" : ""}" data-p="${r.p}"><span class="bar" style="width:${(r.cost / max * 100).toFixed(1)}%"></span><span class="rank">${fa.format(idx + 1)}</span><span class="name"><a href="${link(r.p)}" rel="noopener sponsored" target="_blank">${P.name}</a> <bdi>${P.latin}</bdi><small>${extra}${r.p === "liara" && addLiara ? " · با هزینهٔ پلن" : ""}</small></span><span class="cost">${moneyLong(r.cost)}</span></li>`;
   }).join("");
+  if (!REDUCED) list.querySelectorAll("li[data-p]").forEach(li => {
+    const b = before[li.dataset.p]; if (b == null) return;
+    const dy = b - li.getBoundingClientRect().top; if (Math.abs(dy) < 1) return;
+    li.animate([{transform: `translateY(${dy}px)`}, {transform: "none"}], {duration: 320, easing: "cubic-bezier(.77,0,.175,1)"});
+  });
   localStorage.setItem("cModel", sel.value);
 }
 
@@ -226,10 +249,11 @@ function renderCards() {
     const med = ratios.length ? ratios[Math.floor(ratios.length / 2)] : 1;
     const pct = Math.round((med - 1) * 100);
     const ratioTxt = p === "avalai" ? "برابر رسمی" : pct === 0 ? "برابر رسمی" : `${pct > 0 ? "+" : "−"}${fa.format(Math.abs(pct))}٪`;
+    const cls = p !== "avalai" && pct <= -3 ? "low" : pct >= 3 ? "high" : "";
     return `<article class="card">
       <h3><span>${P.name} <bdi>${P.latin}</bdi></span><a href="${link(p)}" rel="noopener sponsored" target="_blank">ورود به سایت</a></h3>
       <span class="tag">${P.tag}</span>
-      <div class="ratio">${ratioTxt} <small>نسبت به تعرفهٔ رسمی (میانه)</small></div>
+      <div class="ratio ${cls}">${ratioTxt} <small>نسبت به تعرفهٔ رسمی (میانه)</small></div>
       <dl>
         <dt>مدل در جدول</dt><dd>${fa.format(count)}</dd>
         <dt>صورت‌حساب</dt><dd>${P.billing}</dd>
@@ -248,7 +272,7 @@ function renderPlans() {
     PLANS.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="pv">${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("")}</tbody>`;
 }
 
-function renderAll() { renderCalc(); renderTable(); renderCards(); }
+function renderAll() { renderHero(); renderCalc(); renderTable(); renderCards(); }
 
 function init(data) {
   state.data = data;
@@ -257,6 +281,14 @@ function init(data) {
   const fams = [...new Set(data.models.map(m => m.family))];
   $("#fam").innerHTML += fams.map(f => `<option value="${f}">${FAMILIES[f] || f}</option>`).join("");
   renderStats(); renderPlans(); renderAll();
+  const seg = $(".seg"); const setSeg = () => seg.dataset.active = state.cur === "usd" ? "1" : "0"; setSeg();
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => queueMicrotask(setSeg)));
+  $("#hero-cards").addEventListener("click", e => {
+    const c = e.target.closest(".hcard"); if (!c) return;
+    $("#c-model").value = c.dataset.model; renderCalc();
+  });
+  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), {rootMargin: "0px 0px -8% 0px"});
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 
   $("#rate").addEventListener("input", e => { const v = +e.target.value; if (v >= 1000) { state.rate = v; localStorage.setItem("rate", v); renderAll(); } });
   document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
@@ -270,6 +302,12 @@ function init(data) {
     state.sort = th.dataset.sort || null; renderTable();
   });
 }
+
+$("#theme").addEventListener("click", () => {
+  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = cur === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next; localStorage.setItem("theme", next);
+});
 
 Promise.all([
   fetch("data/prices.json").then(r => r.json()),
