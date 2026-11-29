@@ -1,0 +1,280 @@
+"use strict";
+(() => {
+const PROVIDERS = {
+  avalai: {
+    name: "اول‌ای‌آی", latin: "AvalAI", url: "https://avalai.ir/", src: "https://docs.avalai.ir/fa/pricing",
+    tag: "قیمت دلاری", billing: "پرداخت به ازای مصرف؛ قیمت دلاری برابر تعرفهٔ رسمی (کارمزد ۰٪، به‌جز چند مدل با ۱۵٪)",
+    free: "تا ۲۰۰ هزار تومان اعتبار API هدیه با تأیید شمارهٔ موبایل",
+    plan: "دستیار رایگان؛ اشتراک «پلاس» ۵۷۹٬۰۰۰ تومان در ماه",
+    pros: ["بیشترین تعداد مدل (بیش از ۴۴۰ مدل از ۲۶ سازنده)", "بسته‌های اعتباری با ۲۰ تا ۴۰٪ اعتبار بیشتر", "فهرست قیمت عمومی و ماشین‌خوان"],
+    note: "برای ادامهٔ سرویس، نگه‌داشتن حداقل ۱۰۰ هزار تومان موجودی توصیه شده است."
+  },
+  gapgpt: {
+    name: "گپ‌جی‌پی‌تی", latin: "GapGPT", url: "https://gapgpt.ir/", src: "https://gapgpt.ir/platform-v2/pricing",
+    tag: "قیمت دلاری", billing: "API به ازای مصرف با قیمت دلاری؛ اشتراک ماهانهٔ تومانی برای چت",
+    free: "چت رایگان محدود با چند مدل سبک و تولید تصویر Flux Schnell",
+    plan: "اکو ۲۱۹ هزار، پلاس ۵۳۹ هزار، پرو ۱٬۶۹۹ هزار تومان در ماه",
+    pros: ["اشتراک چت ارزان برای استفادهٔ روزمره", "ضمانت بازگشت وجه", "تحقیق عمیق، تولید تصویر و صدا در اشتراک"],
+    note: "قیمت چند مدل (مثل DeepSeek V4 Pro) بالاتر از تعرفهٔ رسمی است."
+  },
+  liara: {
+    name: "لیارا", latin: "Liara", url: "https://liara.ir/products/ai/", src: "https://liara.ir/products/ai/",
+    tag: "قیمت دلاری + پلن", billing: "قیمت دلاری برابر تعرفهٔ سازنده، به‌اضافهٔ هزینهٔ ثابت پلن (ماهانه یا ساعتی)",
+    free: "اعتبار هدیه در صفحهٔ محصول ذکر نشده",
+    plan: "میرزاخانی ۸۲۵٬۰۰۰ و تورینگ ۱٬۴۷۵٬۰۰۰ تومان در ماه",
+    pros: ["زیرساخت ابری شناخته‌شده با پشتیبانی تیکتی", "لاگ کامل درخواست‌ها و نمودار مصرف", "دسترسی تیمی با کلیدهای جدا"],
+    note: "هزینهٔ پلن جدا از مصرف توکن است؛ برای مصرف کم، سهم پلن از کل هزینه زیاد می‌شود."
+  },
+  metis: {
+    name: "متیس", latin: "Metis", url: "https://metisai.ir/", src: "https://docs.metisai.ir/pricing/",
+    tag: "قیمت دلاری", billing: "پرداخت به ازای مصرف؛ قیمت‌ها حدود ۱۰٪ بالاتر از تعرفهٔ رسمی و بر پایهٔ دلار بازار آزاد",
+    free: "در صفحه‌های عمومی ذکر نشده",
+    plan: "بدون اشتراک",
+    pros: ["چت‌بات با پایگاه دانش (RAG) و ورک‌فلو بدون کد", "اتصال به n8n و ابزارهای کدنویسی", "کش توکن"],
+    note: ""
+  },
+  bananaai: {
+    name: "بنانا", latin: "BananaAI", url: "https://api.bananaai.ir/", src: "https://api.bananaai.ir/pricing",
+    tag: "قیمت تومانی", billing: "هر اعتبار ۱٬۰۰۰ تومان؛ قیمت هر مدل = هزینهٔ مدل + ۱۳٪ (به‌اضافهٔ ۰٫۶۷٪ مالیات)",
+    free: "ذکر نشده",
+    plan: "بدون اشتراک؛ حداقل خرید ۵۰۰ اعتبار (۵۰۰ هزار تومان)",
+    pros: ["قوی در تولید تصویر، ویدیو و موسیقی (Kling، Seedance، Suno و…)", "فقط خروجی موفق هزینه دارد", "سرور MCP برای ابزارهای کدنویسی"],
+    note: "تعداد مدل‌های متنی کمتر از بقیه است؛ تمرکز اصلی روی تصویر و ویدیو است."
+  },
+  apx24: {
+    name: "اپکس‌۲۴", latin: "APX24", url: "https://apx24.ir/", src: "https://apx24.ir/pricing",
+    tag: "قیمت تومانی", billing: "پرداخت به ازای مصرف به تومان؛ بدون حداقل شارژ. ادعا: تا ۸۰٪ زیر تعرفهٔ رسمی",
+    free: "مدل‌های فارسی «دیبا» رایگان",
+    plan: "چت پایه ۵۱۶ هزار، چت پلاس ۱٬۷۷۰ هزار، چت پرو ۴٬۴۲۵ هزار تومان در ماه",
+    pros: ["سازگار با فرمت OpenAI و Anthropic (مناسب Claude Code و Codex)", "درخواست ناموفق هزینه ندارد", "پرداخت با درگاه بانکی و کارت‌به‌کارت"],
+    note: "برای بعضی مدل‌ها چند «مسیر» با قیمت متفاوت هست؛ در جدول ارزان‌ترین مسیر استاندارد آمده است."
+  },
+  hoosha: {
+    name: "هوشا", latin: "Hoosha", url: "https://hoosha.ai/", src: "https://hoosha.ai/pricing",
+    tag: "اعتبار تومانی", billing: "اپ مصرفی با اعتبار پیش‌خرید؛ هر اعتبار ۲٬۳۲۲ تا ۲٬۷۷۶ تومان بسته به بسته (جدول با بستهٔ پایه حساب شده)",
+    free: "۲۰ اعتبار رایگان چت در روز",
+    plan: "بسته‌های Basic ۱٬۱۸ میلیون تا Ultra ۹٬۲۹ میلیون تومان؛ اعتبار بدون انقضا",
+    pros: ["چت، عکس، ویدیو، موسیقی و دوبله در یک اپ", "اعتبار خریداری‌شده منقضی نمی‌شود", "بسته‌های بزرگ‌تر تا ۲۱٪ تخفیف"],
+    note: "سرویس مصرفی است، نه API برنامه‌نویسی."
+  },
+  arvan: {
+    name: "آروان‌کلاد", latin: "ArvanCloud", url: "https://www.arvancloud.ir/fa/products/aiaas/api", src: "https://www.arvancloud.ir/fa/pricing/aiaas",
+    tag: "قیمت تومانی", billing: "پرداخت به ازای مصرف با قیمت ثابت تومانی؛ ساخت Endpoint رایگان",
+    free: "در صفحهٔ محصول ذکر نشده",
+    plan: "بدون پلن ثابت؛ فروش سازمانی جدا",
+    pros: ["Endpoint اختصاصی و ایزوله برای هر مدل", "گاردریل (فیلتر محتوا، Jailbreak، حذف اطلاعات شخصی)", "پایگاه دانش و زیرساخت ابری کامل"],
+    note: "قیمت‌های تومانی ثابت‌اند؛ با بالا رفتن دلار ممکن است یک‌باره به‌روز شوند."
+  }
+};
+const ORDER = Object.keys(PROVIDERS);
+const FAMILIES = {openai:"OpenAI", anthropic:"Anthropic", google:"Google", xai:"xAI", deepseek:"DeepSeek", qwen:"Qwen", zai:"Zhipu (GLM)", moonshot:"Moonshot (Kimi)", meta:"Meta", xiaomi:"Xiaomi", minimax:"MiniMax", mistral:"Mistral", perplexity:"Perplexity", image:"تصویر", other:"سایر"};
+const PLANS = [
+  ["اول‌ای‌آی","رایگان","۰","GPT-6 Luna، GPT-5.6 Luna، DeepSeek V4.1 Flash","همیشه رایگان + ۲۰۰ هزار تومان اعتبار API"],
+  ["اول‌ای‌آی","پلاس","۵۷۹٬۰۰۰","Claude 5.5، GPT 6.1 Sol، GPT 6 Astra، Grok 4.7، Gemini 3.1 Pro و…","۱۰۰ هزار تومان اعتبار API همراه اشتراک"],
+  ["گپ‌جی‌پی‌تی","اکو","۲۱۹٬۰۰۰","مدل‌های ChatGPT با سقف محدود، GPT-Image-2","جست‌وجوی وب و بارگذاری فایل"],
+  ["گپ‌جی‌پی‌تی","پلاس","۵۳۹٬۰۰۰","+ Claude Sonnet، Gemini Flash، Grok، Perplexity","تحقیق عمیق، صدای پیشرفته، بدون تبلیغ"],
+  ["گپ‌جی‌پی‌تی","پرو","۱٬۶۹۹٬۰۰۰","+ Claude Opus، GPT-6.2 Astra، تولید موسیقی","سهمیهٔ پیام ۳ برابر پلاس"],
+  ["اپکس‌۲۴","چت پایه","۵۱۶٬۲۵۰","DeepSeek، Gemini، GLM، GPT (مدل‌های اقتصادی)","۲۸ میلیون توکن مؤثر در ماه، با API"],
+  ["اپکس‌۲۴","چت پلاس","۱٬۷۷۰٬۰۰۰","مدل‌های اقتصادی و میانه","۹۶ میلیون توکن مؤثر در ماه، با API"],
+  ["اپکس‌۲۴","چت پرو","۴٬۴۲۵٬۰۰۰","Claude و مدل‌های پرچم‌دار","۳۲ میلیون توکن مؤثر در ماه، با API"],
+  ["لیارا","میرزاخانی","۸۲۵٬۰۰۰","هزینهٔ پلتفرم؛ مصرف توکن جدا","۱۰ درخواست در ثانیه، لاگ ۳۰ روزه"],
+  ["لیارا","تورینگ","۱٬۴۷۵٬۰۰۰","هزینهٔ پلتفرم؛ مصرف توکن جدا","۱۰۰ درخواست در ثانیه، لاگ ۶۰ روزه"],
+  ["هوشا","Basic","۱٬۱۸۰٬۰۰۰","۴۲۵ اعتبار؛ همهٔ مدل‌ها","اعتبار بدون انقضا"],
+  ["هوشا","Plus","۲٬۲۹۰٬۰۰۰","۸۶۵ اعتبار؛ همهٔ مدل‌ها","۱۰٪ تخفیف نسبت به Basic"],
+  ["هوشا","Pro","۴٬۵۹۰٬۰۰۰","۱٬۹۲۰ اعتبار؛ همهٔ مدل‌ها","۱۸٪ تخفیف"],
+  ["هوشا","Ultra","۹٬۲۹۰٬۰۰۰","۴٬۰۰۰ اعتبار؛ همهٔ مدل‌ها","۲۱٪ تخفیف"],
+  ["آروان‌کلاد","—","بدون اشتراک","پرداخت فقط به ازای مصرف",""],
+  ["متیس","—","بدون اشتراک","پرداخت فقط به ازای مصرف",""],
+  ["بنانا","—","بدون اشتراک","حداقل شارژ ۵۰۰ هزار تومان",""]
+];
+const LIARA_PLAN = 825000;
+const DEFAULT_RATE = 235000;
+
+const $ = s => document.querySelector(s);
+const fa = new Intl.NumberFormat("fa-IR");
+const fa2 = new Intl.NumberFormat("fa-IR", {maximumFractionDigits: 2});
+const fa4 = new Intl.NumberFormat("fa-IR", {maximumSignificantDigits: 3});
+let REF = {};
+const link = p => REF[p] || PROVIDERS[p].url;
+const state = {rate: +(localStorage.getItem("rate") || DEFAULT_RATE), cur: localStorage.getItem("cur") || "toman", sort: null, data: null};
+
+const BRAND = {gpt:"GPT", deepseek:"DeepSeek", glm:"GLM", mimo:"MiMo", minimax:"MiniMax", qwen:"Qwen", kimi:"Kimi", llama:"Llama", grok:"Grok", claude:"Claude", gemini:"Gemini", gemma:"Gemma", sonar:"Sonar", mistral:"Mistral", muse:"Muse"};
+function prettyName(id) {
+  const t = id.split("-"); const out = [];
+  for (const w of t) {
+    const prev = out[out.length - 1];
+    if (/^\d+$/.test(w) && prev && /\d$/.test(prev) && w.length <= 2) { out[out.length - 1] = prev + "." + w; continue; }
+    const m = w.match(/^([a-z]+)(\d.*)$/);
+    if (m && BRAND[m[1]]) { out.push(BRAND[m[1]] + m[2]); continue; }
+    out.push(BRAND[w] || (/^v\d/.test(w) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1)));
+  }
+  return out.join(" ");
+}
+
+// price in Toman per 1M tokens
+function toman(m, prov, k) {
+  const v = m.p[prov]; if (!v || v[k] == null) return null;
+  return state.data.currency[prov] === "usd" ? v[k] * state.rate : v[k];
+}
+function official(m, k) { // USD official reference: AvalAI (0% fee) then Liara
+  for (const p of ["avalai", "liara"]) if (m.p[p]) return m.p[p][k];
+  return null;
+}
+function show(tomanVal, compact) {
+  if (tomanVal == null) return "—";
+  if (state.cur === "usd") { const u = tomanVal / state.rate; return "$" + (u >= 100 ? u.toFixed(0) : u >= 1 ? u.toFixed(2) : u.toPrecision(2)); }
+  if (compact && tomanVal >= 1e6) return fa2.format(tomanVal / 1e6) + " میلیون";
+  if (compact && tomanVal >= 1e4) return fa.format(Math.round(tomanVal / 1000)) + " هزار";
+  return fa.format(Math.round(tomanVal));
+}
+function moneyLong(t) {
+  if (state.cur === "usd") return "$" + (t / state.rate).toLocaleString("en-US", {maximumFractionDigits: 2});
+  return fa.format(Math.round(t)) + " تومان";
+}
+const blended = (m, p) => { const i = toman(m, p, 0), o = toman(m, p, 1); return i == null || o == null ? null : i * 3 + o; };
+
+function renderStats() {
+  const ms = state.data.models;
+  const shared = ms.filter(m => Object.keys(m.p).length >= 2).length;
+  $("#stats").innerHTML = [
+    [fa.format(ORDER.length), "سرویس ایرانی"],
+    [fa.format(ms.length), "مدل قیمت‌گذاری‌شده"],
+    [fa.format(shared), "مدل مشترک بین چند سرویس"]
+  ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
+  $("#updated").textContent = state.data.updated.replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]).replace(/-/g, "/");
+}
+
+function renderCalc() {
+  const sel = $("#c-model");
+  if (!sel.options.length) {
+    const ms = state.data.models.filter(m => Object.keys(m.p).length >= 3 && m.family !== "image")
+      .sort((a, b) => a.family.localeCompare(b.family) || a.id.localeCompare(b.id, "en", {numeric: true}));
+    const groups = {};
+    ms.forEach(m => (groups[m.family] ||= []).push(m));
+    sel.innerHTML = Object.entries(groups).map(([f, list]) =>
+      `<optgroup label="${FAMILIES[f] || f}">${list.map(m => `<option value="${m.id}">${prettyName(m.id)}</option>`).join("")}</optgroup>`).join("");
+    sel.value = localStorage.getItem("cModel") || (ms.find(m => m.id === "claude-sonnet-5-5") || ms[0]).id;
+  }
+  const m = state.data.models.find(x => x.id === sel.value);
+  const inM = Math.max(0, +$("#c-in").value || 0), outM = Math.max(0, +$("#c-out").value || 0);
+  const addLiara = $("#c-liara").checked;
+  const rows = ORDER.map(p => {
+    const i = toman(m, p, 0), o = toman(m, p, 1);
+    if (i == null || o == null) return {p, cost: null};
+    let cost = i * inM + o * outM;
+    if (p === "liara" && addLiara) cost += LIARA_PLAN;
+    return {p, cost};
+  }).sort((a, b) => (a.cost == null) - (b.cost == null) || a.cost - b.cost);
+  const max = Math.max(...rows.map(r => r.cost || 0)) || 1;
+  const best = rows[0].cost;
+  $("#c-out-list").innerHTML = rows.map((r, idx) => {
+    const P = PROVIDERS[r.p];
+    if (r.cost == null) return `<li class="na"><span class="rank">–</span><span class="name">${P.name}<small>این مدل را ارائه نمی‌دهد</small></span><span class="cost">—</span></li>`;
+    const extra = idx === 0 ? "ارزان‌ترین" : best > 0 ? `${fa.format(Math.round((r.cost / best - 1) * 100))}٪ گران‌تر از ارزان‌ترین` : "";
+    return `<li class="${idx === 0 ? "first" : ""}"><span class="bar" style="width:${(r.cost / max * 100).toFixed(1)}%"></span><span class="rank">${fa.format(idx + 1)}</span><span class="name"><a href="${link(r.p)}" rel="noopener sponsored" target="_blank">${P.name}</a> <bdi>${P.latin}</bdi><small>${extra}${r.p === "liara" && addLiara ? " · با هزینهٔ پلن" : ""}</small></span><span class="cost">${moneyLong(r.cost)}</span></li>`;
+  }).join("");
+  localStorage.setItem("cModel", sel.value);
+}
+
+function renderTable() {
+  const q = $("#q").value.trim().toLowerCase().replace(/\./g, "-");
+  const fam = $("#fam").value, onlyShared = $("#shared").checked;
+  let ms = state.data.models.filter(m =>
+    (!q || m.id.includes(q) || prettyName(m.id).toLowerCase().includes(q.replace(/-/g, " "))) &&
+    (!fam || m.family === fam) && (!onlyShared || Object.keys(m.p).length >= 2));
+  if (state.sort) {
+    const p = state.sort;
+    ms = ms.slice().sort((a, b) => (blended(a, p) ?? Infinity) - (blended(b, p) ?? Infinity));
+  }
+  $("#prices thead").innerHTML = `<tr><th data-sort="">مدل<small>شناسه</small></th>${ORDER.map(p =>
+    `<th data-sort="${p}" title="مرتب‌سازی بر اساس ارزانی در ${PROVIDERS[p].name}">${PROVIDERS[p].name}${state.sort === p ? " ▾" : ""}<small>${PROVIDERS[p].tag}</small></th>`).join("")}</tr>`;
+  const html = ms.slice(0, 400).map(m => {
+    const bl = ORDER.map(p => blended(m, p));
+    const valid = bl.filter(v => v != null);
+    const min = valid.length > 1 ? Math.min(...valid) : null;
+    const offI = official(m, 0);
+    return `<tr><td class="model">${prettyName(m.id)}<small>${m.id}</small></td>${ORDER.map((p, i) => {
+      const iv = toman(m, p, 0), ov = toman(m, p, 1);
+      if (iv == null) return `<td class="na">—</td>`;
+      let diff = "";
+      if (offI && m.p[p]) {
+        const usdIn = state.data.currency[p] === "usd" ? m.p[p][0] : m.p[p][0] / state.rate;
+        const pct = Math.round((usdIn / offI - 1) * 100);
+        if (Math.abs(pct) >= 3) diff = `<span class="diff ${pct > 0 ? "up" : ""}">${pct > 0 ? "+" : "−"}${fa.format(Math.abs(pct))}٪ نسبت به رسمی</span>`;
+      }
+      return `<td class="${bl[i] === min ? "best" : ""}"><span class="p i">${show(iv, true)}</span><span class="p o">${show(ov, true)}</span>${diff}</td>`;
+    }).join("")}</tr>`;
+  }).join("");
+  $("#prices tbody").innerHTML = html || `<tr><td colspan="${ORDER.length + 1}">مدلی پیدا نشد.</td></tr>`;
+  $("#count").textContent = `${fa.format(ms.length)} مدل نمایش داده شد. ردیف بالا در هر خانه قیمت ورودی و ردیف پایین قیمت خروجی است. «ارزان‌ترین» با فرض سه توکن ورودی به ازای هر توکن خروجی سنجیده شده.`;
+}
+
+function renderCards() {
+  $("#cards").innerHTML = ORDER.map(p => {
+    const P = PROVIDERS[p];
+    const ratios = [];
+    let count = 0;
+    for (const m of state.data.models) {
+      if (!m.p[p]) continue; count++;
+      if (p === "avalai") continue;
+      const off = official(m, 0), offO = official(m, 1);
+      if (!off || !offO || p === "liara" && !m.p.avalai) continue;
+      const v = m.p[p], k = state.data.currency[p] === "usd" ? 1 : 1 / state.rate;
+      ratios.push((v[0] * k * 3 + v[1] * k) / (off * 3 + offO));
+    }
+    ratios.sort((a, b) => a - b);
+    const med = ratios.length ? ratios[Math.floor(ratios.length / 2)] : 1;
+    const pct = Math.round((med - 1) * 100);
+    const ratioTxt = p === "avalai" ? "برابر رسمی" : pct === 0 ? "برابر رسمی" : `${pct > 0 ? "+" : "−"}${fa.format(Math.abs(pct))}٪`;
+    return `<article class="card">
+      <h3><span>${P.name} <bdi>${P.latin}</bdi></span><a href="${link(p)}" rel="noopener sponsored" target="_blank">ورود به سایت</a></h3>
+      <span class="tag">${P.tag}</span>
+      <div class="ratio">${ratioTxt} <small>نسبت به تعرفهٔ رسمی (میانه)</small></div>
+      <dl>
+        <dt>مدل در جدول</dt><dd>${fa.format(count)}</dd>
+        <dt>صورت‌حساب</dt><dd>${P.billing}</dd>
+        <dt>اشتراک</dt><dd>${P.plan}</dd>
+        <dt>هدیه</dt><dd>${P.free}</dd>
+      </dl>
+      <ul>${P.pros.map(x => `<li>${x}</li>`).join("")}</ul>
+      ${P.note ? `<p class="note">${P.note}</p>` : ""}
+      <a class="tiny" href="${P.src}" rel="noopener" target="_blank">منبع قیمت‌ها</a>
+    </article>`;
+  }).join("");
+}
+
+function renderPlans() {
+  $("#plans-table").innerHTML = `<thead><tr><th>سرویس</th><th>پلن</th><th>قیمت ماهانه (تومان)</th><th>مدل‌ها / پوشش</th><th>توضیح</th></tr></thead><tbody>${
+    PLANS.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="pv">${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("")}</tbody>`;
+}
+
+function renderAll() { renderCalc(); renderTable(); renderCards(); }
+
+function init(data) {
+  state.data = data;
+  $("#rate").value = state.rate;
+  document.querySelectorAll(".seg button").forEach(b => b.classList.toggle("on", b.dataset.cur === state.cur));
+  const fams = [...new Set(data.models.map(m => m.family))];
+  $("#fam").innerHTML += fams.map(f => `<option value="${f}">${FAMILIES[f] || f}</option>`).join("");
+  renderStats(); renderPlans(); renderAll();
+
+  $("#rate").addEventListener("input", e => { const v = +e.target.value; if (v >= 1000) { state.rate = v; localStorage.setItem("rate", v); renderAll(); } });
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+    state.cur = b.dataset.cur; localStorage.setItem("cur", state.cur);
+    document.querySelectorAll(".seg button").forEach(x => x.classList.toggle("on", x === b)); renderAll();
+  }));
+  ["#c-model", "#c-in", "#c-out", "#c-liara"].forEach(s => $(s).addEventListener("input", renderCalc));
+  ["#q", "#fam", "#shared"].forEach(s => $(s).addEventListener("input", renderTable));
+  $("#prices thead").addEventListener("click", e => {
+    const th = e.target.closest("th"); if (!th) return;
+    state.sort = th.dataset.sort || null; renderTable();
+  });
+}
+
+Promise.all([
+  fetch("data/prices.json").then(r => r.json()),
+  fetch("data/referrals.json").then(r => r.ok ? r.json() : {}).catch(() => ({}))
+]).then(([d, ref]) => { for (const [k, v] of Object.entries(ref)) if (typeof v === "string" && /^https:\/\//.test(v)) REF[k] = v; init(d); }).catch(() => {
+  $("#c-out-list").innerHTML = "<li>بارگذاری داده‌ها ناموفق بود. صفحه را دوباره باز کنید.</li>";
+});
+})();

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ای‌آی‌متر | مقایسهٔ قیمت API هوش مصنوعی در سرویس‌های ایرانی</title>
+<meta name="description" content="مقایسهٔ قیمت GPT، Claude، Gemini، DeepSeek و Grok در اول‌ای‌آی، گپ‌جی‌پی‌تی، لیارا، متیس، آروان‌کلاد، بنانا، اپکس‌۲۴ و هوشا. ماشین‌حساب هزینه، جدول کامل مدل‌ها و مقایسهٔ اشتراک‌ها.">
+<link rel="canonical" href="https://aimeter.ir/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ای‌آی‌متر | کدام سرویس ایرانی API هوش مصنوعی ارزان‌تر است؟">
+<meta property="og:description" content="قیمت هر مدل را در هشت سرویس ایرانی کنار هم ببینید و هزینهٔ ماهانه‌تان را حساب کنید.">
+<meta property="og:url" content="https://aimeter.ir/">
+<meta property="og:locale" content="fa_IR">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"ای‌آی‌متر","url":"https://aimeter.ir/","inLanguage":"fa-IR","description":"مقایسهٔ قیمت API هوش مصنوعی در سرویس‌های ایرانی"}
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22a12 12 0 0 1 24 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 22l6-8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="22" r="2.5" fill="currentColor"/></svg>
+      <span>ای‌آی‌متر</span>
+    </a>
+    <nav>
+      <a href="#calc">ماشین‌حساب</a>
+      <a href="#table">جدول قیمت‌ها</a>
+      <a href="#providers">سرویس‌ها</a>
+      <a href="#plans">اشتراک‌ها</a>
+      <a href="#faq">پرسش‌ها</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <h1>قیمت API هوش مصنوعی را در سرویس‌های ایرانی کنار هم ببینید</h1>
+    <p class="lead">یک مدل در سرویس‌های مختلف ایرانی قیمت‌های خیلی متفاوتی دارد. ای‌آی‌متر قیمت‌ها را از صفحه‌های رسمی خود سرویس‌ها جمع کرده و به تومان کنار هم گذاشته تا بدون حدس‌زدن انتخاب کنید.</p>
+    <div class="stats" id="stats"></div>
+    <p class="updated">آخرین به‌روزرسانی قیمت‌ها: <strong id="updated">…</strong></p>
+  </section>
+
+  <section class="rate-bar">
+    <div class="wrap rate-in">
+      <label for="rate">نرخ دلار برای تبدیل (تومان)</label>
+      <input id="rate" type="number" inputmode="numeric" min="1000" step="1000" dir="ltr">
+      <span class="hint">سرویس‌هایی که قیمت دلاری اعلام می‌کنند با این نرخ به تومان تبدیل می‌شوند. نرخ واقعی هر سرویس را در پنل خودش ببینید.</span>
+      <div class="seg" role="group" aria-label="واحد نمایش">
+        <button type="button" data-cur="toman" class="on">تومان</button>
+        <button type="button" data-cur="usd">دلار</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="calc" class="wrap block">
+    <h2>هزینهٔ ماهانهٔ شما در هر سرویس چقدر می‌شود؟</h2>
+    <p class="sub">مدل و میزان مصرفتان را وارد کنید. ارزان‌ترین گزینه بالای فهرست می‌آید.</p>
+    <div class="calc">
+      <div class="calc-form">
+        <label>مدل
+          <select id="c-model"></select>
+        </label>
+        <label>توکن ورودی در ماه (میلیون)
+          <input id="c-in" type="number" min="0" step="0.5" value="10" dir="ltr">
+        </label>
+        <label>توکن خروجی در ماه (میلیون)
+          <input id="c-out" type="number" min="0" step="0.5" value="2" dir="ltr">
+        </label>
+        <label class="check"><input id="c-liara" type="checkbox"> هزینهٔ پلن ماهانهٔ لیارا (میرزاخانی) را هم حساب کن</label>
+        <p class="tiny">هر هزار کلمهٔ فارسی تقریباً ۱٫۵ تا ۲ هزار توکن است. توکن‌های «استدلال» مدل‌های reasoning جزو خروجی حساب می‌شوند.</p>
+      </div>
+      <ol class="calc-out" id="c-out-list"></ol>
+    </div>
+  </section>
+
+  <section id="table" class="wrap block">
+    <h2>جدول کامل قیمت مدل‌ها</h2>
+    <p class="sub">قیمت هر یک میلیون توکن، ورودی / خروجی. ارزان‌ترین سرویس هر ردیف پررنگ شده است.</p>
+    <div class="filters">
+      <input id="q" type="search" placeholder="جست‌وجوی مدل، مثلاً claude یا gpt-6" dir="auto">
+      <select id="fam"><option value="">همهٔ سازنده‌ها</option></select>
+      <label class="check"><input id="shared" type="checkbox" checked> فقط مدل‌هایی که حداقل در دو سرویس هست</label>
+    </div>
+    <div class="table-wrap">
+      <table class="prices" id="prices">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="tiny" id="count"></p>
+  </section>
+
+  <section id="providers" class="wrap block">
+    <h2>سرویس‌ها از نزدیک</h2>
+    <p class="sub">«نسبت به تعرفهٔ رسمی» میانگین قیمت هر سرویس روی مدل‌های مشترک است، در مقایسه با تعرفهٔ رسمی سازندهٔ مدل و با نرخ دلاری که بالا تنظیم کرده‌اید.</p>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section id="plans" class="wrap block">
+    <h2>اشتراک‌ها و پلن‌های ماهانه</h2>
+    <p class="sub">برای چت روزمره، اشتراک ماهانه معمولاً از پرداخت توکنی ساده‌تر است. برای برنامه‌نویسی و محصول، API به ازای مصرف.</p>
+    <div class="table-wrap">
+      <table class="plans" id="plans-table"></table>
+    </div>
+  </section>
+
+  <section id="faq" class="wrap block">
+    <h2>پرسش‌های رایج</h2>
+    <details><summary>این قیمت‌ها از کجا آمده‌اند؟</summary>
+      <p>همهٔ اعداد از صفحه‌های تعرفهٔ رسمی خود سرویس‌ها خوانده شده است. منبع هر سرویس در کارت همان سرویس لینک شده. قیمت‌ها زیاد تغییر می‌کنند، پس پیش از خرید عدد نهایی را در سایت خود سرویس ببینید.</p></details>
+    <details><summary>چرا بعضی سرویس‌ها قیمت دلاری می‌دهند و بعضی تومانی؟</summary>
+      <p>اول‌ای‌آی، گپ‌جی‌پی‌تی، لیارا و متیس قیمت را به دلار اعلام می‌کنند و هنگام شارژ با نرخ خودشان تومان می‌گیرند. آروان‌کلاد، بنانا، اپکس‌۲۴ و هوشا قیمت را مستقیم به تومان یا اعتبار تومانی می‌دهند. برای مقایسهٔ منصفانه، قیمت‌های دلاری با نرخی که خودتان در بالای صفحه وارد می‌کنید تبدیل می‌شوند.</p></details>
+    <details><summary>چرا یک مدل در یک سرویس خیلی ارزان‌تر از تعرفهٔ رسمی است؟</summary>
+      <p>بعضی سرویس‌ها از مسیرهای ارزان‌تر، تخفیف عمده یا پیشنهادهای محدود استفاده می‌کنند. قیمت پایین‌تر همیشه یعنی معامله‌ای بهتر نیست. پایداری، سرعت پاسخ و سقف درخواست را هم با یک شارژ کوچک امتحان کنید.</p></details>
+    <details><summary>توکن چیست و چطور مصرفم را تخمین بزنم؟</summary>
+      <p>توکن واحدی است که مدل متن را با آن می‌شمارد. در انگلیسی هر توکن حدود سه‌چهارم کلمه است و فارسی معمولاً توکن بیشتری مصرف می‌کند. هزینهٔ هر درخواست برابر است با توکن ورودی ضرب در قیمت ورودی، به‌اضافهٔ توکن خروجی ضرب در قیمت خروجی.</p></details>
+    <details><summary>سرویس من در فهرست نیست. چطور اضافه شود؟</summary>
+      <p>کد و داده‌های این سایت در <a href="https://github.com/amirhesamabdi/aimeter">گیت‌هاب</a> باز است. یک Issue باز کنید و لینک صفحهٔ تعرفهٔ سرویس را بفرستید.</p></details>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>بعضی لینک‌های این سایت لینک معرفی (رفرال) هستند و اگر از طریق آن‌ها ثبت‌نام کنید ممکن است ای‌آی‌متر پاداش بگیرد. این موضوع روی ترتیب و اعداد جدول اثری ندارد؛ رتبه‌ها فقط از روی قیمت محاسبه می‌شوند.</p>
+    <p>اعداد ممکن است با تأخیر به‌روز شوند؛ مرجع نهایی سایت خود سرویس است.</p>
+    <p><a href="https://github.com/amirhesamabdi/aimeter">کد منبع در گیت‌هاب</a></p>
+  </div>
+</footer>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>
