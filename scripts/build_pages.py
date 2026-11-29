@@ -65,7 +65,7 @@ HEAD = """<!DOCTYPE html>
 <script>(()=>{{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}})()</script>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/style.css?v=202611291715">
+<link rel="stylesheet" href="/assets/style.css?v=202611291719">
 {ld}
 </head>
 <body>

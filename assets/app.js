@@ -45,7 +45,7 @@ const PROVIDERS = {
     name: "اپکس‌۲۴", latin: "APX24", url: "https://apx24.ir/", src: "https://apx24.ir/pricing",
     tag: "قیمت تومانی", billing: "پرداخت به ازای مصرف به تومان؛ بدون حداقل شارژ. ادعا: تا ۸۰٪ زیر تعرفهٔ رسمی",
     free: "مدل‌های فارسی «دیبا» رایگان",
-    plan: "چت پایه ۵۱۶ هزار، چت پلاس ۱٬۷۷۰ هزار، چت پرو ۴٬۴۲۵ هزار تومان در ماه",
+    plan: "چت پایه ۱٫۷۵، چت پلاس ۶ و چت پرو ۱۵ دلار در ماه (به تومان با نرخ روز)",
     pros: ["سازگار با فرمت OpenAI و Anthropic (مناسب Claude Code و Codex)", "درخواست ناموفق هزینه ندارد", "پرداخت با درگاه بانکی و کارت‌به‌کارت"],
     note: "برای بعضی مدل‌ها چند «مسیر» با قیمت متفاوت هست؛ در جدول ارزان‌ترین مسیر استاندارد آمده است."
   },
@@ -74,9 +74,9 @@ const PLANS = [
   ["گپ‌جی‌پی‌تی","اکو","۲۱۹٬۰۰۰","مدل‌های ChatGPT با سقف محدود، GPT-Image-2","جست‌وجوی وب و بارگذاری فایل"],
   ["گپ‌جی‌پی‌تی","پلاس","۵۳۹٬۰۰۰","+ Claude Sonnet، Gemini Flash، Grok، Perplexity","تحقیق عمیق، صدای پیشرفته، بدون تبلیغ"],
   ["گپ‌جی‌پی‌تی","پرو","۱٬۶۹۹٬۰۰۰","+ Claude Opus، GPT-6.2 Astra، تولید موسیقی","سهمیهٔ پیام ۳ برابر پلاس"],
-  ["اپکس‌۲۴","چت پایه","۵۱۶٬۲۵۰","DeepSeek، Gemini، GLM، GPT (مدل‌های اقتصادی)","۲۸ میلیون توکن مؤثر در ماه، با API"],
-  ["اپکس‌۲۴","چت پلاس","۱٬۷۷۰٬۰۰۰","مدل‌های اقتصادی و میانه","۹۶ میلیون توکن مؤثر در ماه، با API"],
-  ["اپکس‌۲۴","چت پرو","۴٬۴۲۵٬۰۰۰","Claude و مدل‌های پرچم‌دار","۳۲ میلیون توکن مؤثر در ماه، با API"],
+  ["اپکس‌۲۴","چت پایه",{usd:1.75},"DeepSeek، Gemini، GLM، GPT (مدل‌های اقتصادی)","۲۸ میلیون توکن مؤثر در ماه، با API"],
+  ["اپکس‌۲۴","چت پلاس",{usd:6},"مدل‌های اقتصادی و میانه","۹۶ میلیون توکن مؤثر در ماه، با API"],
+  ["اپکس‌۲۴","چت پرو",{usd:15},"Claude و مدل‌های پرچم‌دار","۳۲ میلیون توکن مؤثر در ماه، با API"],
   ["لیارا","پایه (میرزاخانی)","۸۲۵٬۰۰۰","اشتراک اجباری؛ مصرف توکن جدا حساب می‌شود","۱۰ درخواست در ثانیه، لاگ ۳۰ روزه"],
   ["لیارا","حرفه‌ای (تورینگ)","۱٬۴۷۵٬۰۰۰","اشتراک اجباری؛ مصرف توکن جدا حساب می‌شود","۱۰۰ درخواست در ثانیه، لاگ ۶۰ روزه"],
   ["هوشا","Basic","۱٬۱۸۰٬۰۰۰","۴۲۵ اعتبار؛ همهٔ مدل‌ها","اعتبار بدون انقضا"],
@@ -89,6 +89,7 @@ const PLANS = [
 ];
 const LIARA_PLAN = 825000;
 const DEFAULT_MODEL = "claude-opus-5-5";
+const FLAGSHIP = ["claude-opus-5-5", "gpt-6-1-sol", "gemini-4-argon", "claude-sonnet-5-5", "gpt-5-5", "grok-4-7", "deepseek-v4-pro", "gemini-3-8-flash"];
 const DEFAULT_RATE = 300000;
 
 const $ = s => document.querySelector(s);
@@ -249,17 +250,26 @@ function renderTable() {
   } else if (order === "name") {
     ms = ms.slice().sort((a, b) => prettyName(a.id).localeCompare(prettyName(b.id), "en", {numeric: true}));
   }
+  const pinned = !state.sort && !order;
+  if (pinned) {
+    const top = FLAGSHIP.map(id => ms.find(m => m.id === id)).filter(Boolean);
+    ms = [...top, ...ms.filter(m => !FLAGSHIP.includes(m.id))];
+  }
+  const nTop = pinned ? ms.filter(m => FLAGSHIP.includes(m.id)).length : 0;
   $("#prices thead").innerHTML = `<tr><th data-sort="">مدل<small>شناسه</small></th><th class="cheap-h" data-sort="">ارزان‌ترین<small>بین سرویس‌های روشن</small></th>${cols.map(p =>
     `<th data-sort="${p}" title="مرتب‌سازی بر اساس ارزانی در ${PROVIDERS[p].name}">${PROVIDERS[p].name}${state.sort === p ? " ▾" : ""}</th>`).join("")}</tr>`;
-  const html = ms.slice(0, 400).map(m => {
+  const html = ms.slice(0, 400).map((m, rowIdx) => {
+    const sep = nTop && rowIdx === nTop && ms.length > nTop ? `<tr class="sep"><td colspan="${cols.length + 2}">سایر مدل‌ها</td></tr>` : "";
+    const head = nTop && rowIdx === 0 ? `<tr class="sep"><td colspan="${cols.length + 2}">مدل‌های پرچم‌دار و پرمصرف</td></tr>` : "";
     const bl = cols.map(p => blended(m, p));
     const valid = bl.filter((v, i) => v != null && !isSus(m, cols[i]));
     const min = valid.length > 1 ? Math.min(...valid) : null;
     const offI = official(m, 0);
-    const nm = hasPage(m) ? `<a href="models/${m.id}/"><bdi>${prettyName(m.id)}</bdi></a>` : `<bdi>${prettyName(m.id)}</bdi>`;
+    const star = pinned && FLAGSHIP.includes(m.id) ? `<span class="pin">پرچم‌دار</span>` : "";
+    const nm = (hasPage(m) ? `<a href="models/${m.id}/"><bdi>${prettyName(m.id)}</bdi></a>` : `<bdi>${prettyName(m.id)}</bdi>`) + star;
     const inf = info(m);
     const cheap = inf ? `<td class="cheap" data-label="ارزان‌ترین"><a href="${link(inf.best.p)}" rel="noopener sponsored" target="_blank">${PROVIDERS[inf.best.p].name}</a>${priceHTML(m, inf.best.p)}${inf.n > 1 && inf.save >= 0.01 ? `<span class="save">${fa.format(Math.round(inf.save * 100))}٪ ارزان‌تر از گران‌ترین</span>` : inf.n === 1 ? `<span class="save">فقط یک سرویس</span>` : ""}</td>` : `<td class="cheap na">—</td>`;
-    return `<tr><td class="model">${nm}<small>${m.id}</small></td>${cheap}${cols.map((p, i) => {
+    return `${head}${sep}<tr${star ? ' class="flag-row"' : ""}><td class="model">${nm}<small>${m.id}</small></td>${cheap}${cols.map((p, i) => {
       const iv = toman(m, p, 0), ov = toman(m, p, 1);
       if (iv == null) return `<td class="na" data-label="${PROVIDERS[p].name}">—</td>`;
       let diff = "";
@@ -316,7 +326,7 @@ function renderCards() {
 
 function renderPlans() {
   $("#plans-table").innerHTML = `<thead><tr><th>سرویس</th><th>پلن</th><th>قیمت ماهانه (تومان)</th><th>مدل‌ها / پوشش</th><th>توضیح</th></tr></thead><tbody>${
-    PLANS.map(r => `<tr><td data-label="سرویس">${r[0]}</td><td data-label="پلن">${r[1]}</td><td class="pv" data-label="قیمت ماهانه (تومان)">${r[2]}</td><td data-label="مدل‌ها / پوشش">${r[3]}</td><td data-label="توضیح">${r[4] || "—"}</td></tr>`).join("")}</tbody>`;
+    PLANS.map(r => `<tr><td data-label="سرویس">${r[0]}</td><td data-label="پلن">${r[1]}</td><td class="pv" data-label="قیمت ماهانه (تومان)">${typeof r[2] === "object" ? `حدود ${fa.format(Math.round(r[2].usd * state.rate / 1000) * 1000)}<small class="usd"> (${fa2.format(r[2].usd)} دلار، با نرخ روز)</small>` : r[2]}</td><td data-label="مدل‌ها / پوشش">${r[3]}</td><td data-label="توضیح">${r[4] || "—"}</td></tr>`).join("")}</tbody>`;
 }
 
 function renderFilter() {

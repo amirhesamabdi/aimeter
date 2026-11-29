@@ -98,6 +98,7 @@
   <url><loc>https://aimeter.ir/models/gemma-4-31b/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://aimeter.ir/models/llama-3-3-70b-instruct/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://aimeter.ir/models/muse-ember/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://aimeter.ir/models/minimax-m2-7/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://aimeter.ir/models/gpt-5-1-codex/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://aimeter.ir/models/gpt-5-1-codex-max/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://aimeter.ir/models/gpt-5-1-codex-mini/</loc><lastmod>2026-11-29</lastmod></url>
@@ -112,9 +113,11 @@
   <url><loc>https://aimeter.ir/models/sonar-pro/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://aimeter.ir/models/sonar-reasoning-pro/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://aimeter.ir/models/qwen-plus/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://aimeter.ir/models/qwen3-5-35b-a3b/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://aimeter.ir/models/qwen3-6-35b-a3b/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://aimeter.ir/models/qwen3-7-max/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://aimeter.ir/models/qwen3-8-max/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://aimeter.ir/models/glm-4-6/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://aimeter.ir/models/glm-4-7/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://aimeter.ir/models/glm-5/</loc><lastmod>2026-11-29</lastmod></url>
 </urlset>
