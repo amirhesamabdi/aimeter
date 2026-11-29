@@ -106,7 +106,7 @@ const isSus = (m, p) => !!(m.s && m.s.includes(p));
 const hasPage = m => Object.keys(m.p).length >= 2 && m.family !== "image";
 const FLAG = `<span class="flag" title="این عدد با قیمت معمول همین سرویس جور نیست؛ احتمالاً در سایت سرویس اشتباه درج شده و در رتبه‌بندی حساب نمی‌شود">عدد مشکوک</span>`;
 let LIVE = null;
-const state = {rate: DEFAULT_RATE, cur: localStorage.getItem("cur") || "toman", sort: null, data: null};
+const state = {view: localStorage.getItem("view") || "io", rate: DEFAULT_RATE, cur: localStorage.getItem("cur") || "toman", sort: null, data: null};
 
 const BRAND = {gpt:"GPT", deepseek:"DeepSeek", glm:"GLM", mimo:"MiMo", minimax:"MiniMax", qwen:"Qwen", kimi:"Kimi", llama:"Llama", grok:"Grok", claude:"Claude", gemini:"Gemini", gemma:"Gemma", sonar:"Sonar", mistral:"Mistral", muse:"Muse"};
 function prettyName(id) {
@@ -137,7 +137,19 @@ function show(tomanVal, compact) {
   if (compact && tomanVal >= 1e4) return fa.format(Math.round(tomanVal / 1000)) + " هزار";
   return fa.format(Math.round(tomanVal));
 }
-function showK(t) { // table cells: thousand toman, or USD
+function fmt(t) { // readable price with unit, for table cells
+  if (t == null) return "—";
+  if (state.cur === "usd") { const u = t / state.rate; return "$" + (u >= 100 ? u.toFixed(0) : u >= 1 ? u.toFixed(2) : u.toPrecision(2)); }
+  if (t >= 1e6) return new Intl.NumberFormat("fa-IR", {maximumFractionDigits: t >= 1e7 ? 1 : 2}).format(t / 1e6) + " میلیون";
+  if (t >= 1e3) return new Intl.NumberFormat("fa-IR", {maximumFractionDigits: t >= 1e4 ? 0 : 1}).format(t / 1e3) + " هزار";
+  return fa.format(Math.round(t));
+}
+function priceHTML(m, p) {
+  const i = toman(m, p, 0), o = toman(m, p, 1);
+  if (state.view === "avg") return `<span class="kv one"><b>${fmt((i * 3 + o) / 4)}</b></span>`;
+  return `<span class="kv"><i>ورودی</i><b>${fmt(i)}</b></span><span class="kv"><i>خروجی</i><b>${fmt(o)}</b></span>`;
+}
+function showK(t) { // (legacy) thousand toman, or USD
   if (t == null) return "—";
   if (state.cur === "usd") { const u = t / state.rate; return "$" + (u >= 100 ? u.toFixed(0) : u >= 1 ? u.toFixed(2) : u.toPrecision(2)); }
   const k = t / 1000;
@@ -246,7 +258,7 @@ function renderTable() {
     const offI = official(m, 0);
     const nm = hasPage(m) ? `<a href="models/${m.id}/"><bdi>${prettyName(m.id)}</bdi></a>` : `<bdi>${prettyName(m.id)}</bdi>`;
     const inf = info(m);
-    const cheap = inf ? `<td class="cheap" data-label="ارزان‌ترین"><a href="${link(inf.best.p)}" rel="noopener sponsored" target="_blank">${PROVIDERS[inf.best.p].name}</a><span class="p">${showK(toman(m, inf.best.p, 0))} / ${showK(toman(m, inf.best.p, 1))}</span>${inf.n > 1 && inf.save >= 0.01 ? `<span class="save">${fa.format(Math.round(inf.save * 100))}٪ ارزان‌تر از گران‌ترین</span>` : inf.n === 1 ? `<span class="save">فقط یک سرویس</span>` : ""}</td>` : `<td class="cheap na">—</td>`;
+    const cheap = inf ? `<td class="cheap" data-label="ارزان‌ترین"><a href="${link(inf.best.p)}" rel="noopener sponsored" target="_blank">${PROVIDERS[inf.best.p].name}</a>${priceHTML(m, inf.best.p)}${inf.n > 1 && inf.save >= 0.01 ? `<span class="save">${fa.format(Math.round(inf.save * 100))}٪ ارزان‌تر از گران‌ترین</span>` : inf.n === 1 ? `<span class="save">فقط یک سرویس</span>` : ""}</td>` : `<td class="cheap na">—</td>`;
     return `<tr><td class="model">${nm}<small>${m.id}</small></td>${cheap}${cols.map((p, i) => {
       const iv = toman(m, p, 0), ov = toman(m, p, 1);
       if (iv == null) return `<td class="na" data-label="${PROVIDERS[p].name}">—</td>`;
@@ -257,11 +269,13 @@ function renderTable() {
         if (Math.abs(pct) >= 3) diff = `${fa.format(Math.abs(pct))}٪ ${pct > 0 ? "گران‌تر" : "ارزان‌تر"} از قیمت رسمی`;
       }
       const sus = isSus(m, p);
-      return `<td class="${!sus && bl[i] === min ? "best" : ""}${sus ? " sus" : ""}" data-label="${PROVIDERS[p].name}"${diff ? ` title="${diff}"` : ""}><span class="p i">${showK(iv)}</span><span class="p o">${showK(ov)}</span>${sus ? FLAG : ""}</td>`;
+      return `<td class="${!sus && bl[i] === min ? "best" : ""}${sus ? " sus" : ""}" data-label="${PROVIDERS[p].name}"${diff ? ` title="${diff}"` : ""}>${priceHTML(m, p)}${sus ? FLAG : ""}</td>`;
     }).join("")}</tr>`;
   }).join("");
   $("#prices tbody").innerHTML = html || `<tr><td colspan="${cols.length + 2}">مدلی پیدا نشد.</td></tr>`;
-  $("#count").textContent = `${fa.format(ms.length)} مدل. ${state.cur === "usd" ? "قیمت‌ها به دلار" : "قیمت‌ها به هزار تومان"} برای هر یک میلیون توکن؛ عدد بالا ورودی و عدد پایین خروجی است. «ارزان‌ترین» با فرض سه توکن ورودی به ازای هر توکن خروجی سنجیده شده. برای دیدن اختلاف با قیمت رسمی، نشانگر را روی هر خانه نگه دارید.`;
+  $("#count").textContent = `${fa.format(ms.length)} مدل. ${state.view === "avg"
+    ? "هر عدد هزینهٔ یک میلیون توکن است، با فرض اینکه سه‌چهارم آن ورودی و یک‌چهارم خروجی باشد (مصرف معمول چت و API)."
+    : "قیمت ورودی (متنی که می‌فرستید) و خروجی (پاسخ مدل) برای هر یک میلیون توکن."} ${state.cur === "usd" ? "به دلار." : "به تومان."} برای دیدن اختلاف با قیمت رسمی، نشانگر را روی هر خانه نگه دارید.`;
 }
 
 function renderCards() {
@@ -335,7 +349,7 @@ function init(data, live) {
   state.rate = localStorage.getItem("rateManual") === "1" && saved >= 1000 ? saved : (LIVE ? LIVE.usd : DEFAULT_RATE);
   renderRateSrc();
   $("#rate").value = fa.format(state.rate);
-  document.querySelectorAll(".seg button").forEach(b => b.classList.toggle("on", b.dataset.cur === state.cur));
+  document.querySelectorAll("#cur-seg button").forEach(b => b.classList.toggle("on", b.dataset.cur === state.cur));
   const fams = [...new Set(data.models.map(m => m.family))];
   $("#fam").innerHTML += fams.map(f => `<option value="${f}">${FAMILIES[f] || f}</option>`).join("");
   renderStats(); renderPlans(); renderFilter();
@@ -348,8 +362,8 @@ function init(data, live) {
     localStorage.setItem("prov", JSON.stringify([...ON]));
     renderFilter(); renderAll();
   });
-  const seg = $(".seg"); const setSeg = () => seg.dataset.active = state.cur === "usd" ? "1" : "0"; setSeg();
-  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => queueMicrotask(setSeg)));
+  const seg = $("#cur-seg"); const setSeg = () => seg.dataset.active = state.cur === "usd" ? "1" : "0"; setSeg();
+  document.querySelectorAll("#cur-seg button").forEach(b => b.addEventListener("click", () => queueMicrotask(setSeg)));
   $("#hero-cards").addEventListener("click", e => {
     const c = e.target.closest(".hcard"); if (!c) return;
     $("#c-model").value = c.dataset.model; renderCalc();
@@ -358,12 +372,15 @@ function init(data, live) {
   document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 
   $("#rate").addEventListener("input", e => { const v = toNum(e.target.value); if (v >= 1000) { state.rate = v; localStorage.setItem("rate", v); localStorage.setItem("rateManual", "1"); renderRateSrc(); renderAll(); } });
-  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("#cur-seg button").forEach(b => b.addEventListener("click", () => {
     state.cur = b.dataset.cur; localStorage.setItem("cur", state.cur);
-    document.querySelectorAll(".seg button").forEach(x => x.classList.toggle("on", x === b)); renderAll();
+    document.querySelectorAll("#cur-seg button").forEach(x => x.classList.toggle("on", x === b)); renderAll();
   }));
   ["#c-model", "#c-in", "#c-out", "#c-liara"].forEach(s => $(s).addEventListener("input", renderCalc));
   ["#q", "#fam", "#shared"].forEach(s => $(s).addEventListener("input", renderTable));
+  const vseg = $("#view-seg"); const setV = () => { vseg.dataset.active = state.view === "avg" ? "1" : "0"; vseg.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.view === state.view)); };
+  setV();
+  vseg.addEventListener("click", e => { const b = e.target.closest("button[data-view]"); if (!b) return; state.view = b.dataset.view; localStorage.setItem("view", state.view); setV(); renderTable(); });
   $("#order").addEventListener("input", () => { state.sort = null; renderTable(); });
   $("#prices thead").addEventListener("click", e => {
     const th = e.target.closest("th"); if (!th) return;

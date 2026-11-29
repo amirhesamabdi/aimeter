@@ -352,3 +352,23 @@ td.na{text-align:center}
   section .table-wrap:has(.model-table){overflow:visible;background:none;box-shadow:none}
 }
 .signed{display:inline-flex;flex-direction:row-reverse;align-items:baseline;gap:1px}
+
+/* readable price cells */
+.prices td .kv{display:flex;justify-content:space-between;align-items:baseline;gap:10px;line-height:1.55}
+.prices td .kv i{font-style:normal;font-size:11.5px;color:var(--muted);font-weight:500}
+.prices td .kv b{font-weight:700;font-variant-numeric:tabular-nums}
+.prices td .kv + .kv b{font-weight:500;color:var(--muted)}
+.prices td .kv.one b{font-size:14.5px}
+.prices td.best .kv b{color:var(--brand-text);font-weight:900}
+.prices td.best .kv + .kv b{font-weight:700}
+.prices td.cheap .kv b{color:var(--ink)}
+.prices td.cheap .kv{gap:14px}
+#view-seg{flex:none}
+#view-seg .seg-ind{width:calc(50% - 3px)}
+@media (max-width:1000px){
+  .prices td .kv{justify-content:flex-start;gap:6px}
+  .prices td.cheap .kv{flex-basis:auto}
+}
+.prices td .kv{white-space:nowrap}
+.prices td.cheap{min-width:165px}
+.prices td.cheap .kv{gap:10px}

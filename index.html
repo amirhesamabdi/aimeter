@@ -20,7 +20,7 @@
 <script>(()=>{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t})()</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=202611291710">
+<link rel="stylesheet" href="assets/style.css?v=202611291715">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"ای‌آی‌متر","url":"https://aimeter.ir/","inLanguage":"fa-IR","description":"مقایسهٔ قیمت API هوش مصنوعی در سرویس‌های ایرانی"}
 </script>
@@ -65,7 +65,7 @@
       <label for="rate">نرخ دلار برای تبدیل (تومان)</label>
       <input id="rate" type="text" inputmode="numeric" autocomplete="off">
       <span class="hint" id="rate-src">سرویس‌هایی که قیمت دلاری اعلام می‌کنند با این نرخ به تومان تبدیل می‌شوند.</span>
-      <div class="seg" role="group" aria-label="واحد نمایش">
+      <div class="seg" id="cur-seg" role="group" aria-label="واحد نمایش">
         <span class="seg-ind" aria-hidden="true"></span>
         <button type="button" data-cur="toman" class="on">تومان</button>
         <button type="button" data-cur="usd">دلار</button>
@@ -97,7 +97,7 @@
 
   <section id="table" class="wrap wide block reveal">
     <h2>جدول کامل قیمت مدل‌ها</h2>
-    <p class="sub">قیمت هر یک میلیون توکن به هزار تومان، ورودی / خروجی. ستون «ارزان‌ترین» برای هر مدل سرویس ارزان‌تر را نشان می‌دهد و همان خانه در جدول هم سبز شده است. با منوی مرتب‌سازی یا کلیک روی نام هر سرویس، جدول را مرتب کنید.</p>
+    <p class="sub">قیمت به تومان برای هر یک میلیون توکن. ستون «ارزان‌ترین» برای هر مدل سرویس ارزان‌تر را نشان می‌دهد و همان خانه در جدول هم سبز شده است. با منوی مرتب‌سازی یا کلیک روی نام هر سرویس، جدول را مرتب کنید.</p>
     <div class="filters">
       <input id="q" type="search" placeholder="جست‌وجوی مدل، مثلاً claude یا gpt-6" dir="rtl">
       <select id="fam"><option value="">همهٔ سازنده‌ها</option></select>
@@ -107,6 +107,11 @@
         <option value="save">بیشترین اختلاف قیمت بین سرویس‌ها</option>
         <option value="name">نام مدل</option>
       </select>
+      <div class="seg" id="view-seg" role="group" aria-label="نحوهٔ نمایش قیمت">
+        <span class="seg-ind" aria-hidden="true"></span>
+        <button type="button" data-view="io" class="on">ورودی و خروجی</button>
+        <button type="button" data-view="avg">یک عدد میانگین</button>
+      </div>
       <label class="check"><input id="shared" type="checkbox" checked> فقط مدل‌هایی که حداقل در دو سرویس هست</label>
     </div>
     <div class="prov-filter" id="prov-filter" role="group" aria-label="سرویس‌های در مقایسه"></div>
@@ -158,6 +163,6 @@
   </div>
 </footer>
 
-<script src="assets/app.js?v=202611291710" defer></script>
+<script src="assets/app.js?v=202611291715" defer></script>
 </body>
 </html>
