@@ -19,11 +19,11 @@ const PROVIDERS = {
   },
   liara: {
     name: "لیارا", latin: "Liara", url: "https://liara.ir/products/ai/", src: "https://liara.ir/products/ai/",
-    tag: "قیمت دلاری + پلن", billing: "قیمت دلاری برابر تعرفهٔ سازنده، به‌اضافهٔ هزینهٔ ثابت پلن (ماهانه یا ساعتی)",
+    tag: "قیمت دلاری + اشتراک", billing: "قیمت دلاری برابر تعرفهٔ سازنده، به‌اضافهٔ یک اشتراک ثابت ماهانه که اجباری است",
     free: "اعتبار هدیه در صفحهٔ محصول ذکر نشده",
-    plan: "میرزاخانی ۸۲۵٬۰۰۰ و تورینگ ۱٬۴۷۵٬۰۰۰ تومان در ماه",
+    plan: "اشتراک اجباری: پایه (به اسم «میرزاخانی») ۸۲۵ هزار و حرفه‌ای (به اسم «تورینگ») ۱٬۴۷۵ هزار تومان در ماه",
     pros: ["زیرساخت ابری شناخته‌شده با پشتیبانی تیکتی", "لاگ کامل درخواست‌ها و نمودار مصرف", "دسترسی تیمی با کلیدهای جدا"],
-    note: "هزینهٔ پلن جدا از مصرف توکن است؛ برای مصرف کم، سهم پلن از کل هزینه زیاد می‌شود."
+    note: "هزینهٔ اشتراک جدا از مصرف توکن است؛ برای مصرف کم، سهم اشتراک از کل هزینه زیاد می‌شود."
   },
   metis: {
     name: "متیس", latin: "Metis", url: "https://metisai.ir/", src: "https://docs.metisai.ir/pricing/",
@@ -77,8 +77,8 @@ const PLANS = [
   ["اپکس‌۲۴","چت پایه","۵۱۶٬۲۵۰","DeepSeek، Gemini، GLM، GPT (مدل‌های اقتصادی)","۲۸ میلیون توکن مؤثر در ماه، با API"],
   ["اپکس‌۲۴","چت پلاس","۱٬۷۷۰٬۰۰۰","مدل‌های اقتصادی و میانه","۹۶ میلیون توکن مؤثر در ماه، با API"],
   ["اپکس‌۲۴","چت پرو","۴٬۴۲۵٬۰۰۰","Claude و مدل‌های پرچم‌دار","۳۲ میلیون توکن مؤثر در ماه، با API"],
-  ["لیارا","میرزاخانی","۸۲۵٬۰۰۰","هزینهٔ پلتفرم؛ مصرف توکن جدا","۱۰ درخواست در ثانیه، لاگ ۳۰ روزه"],
-  ["لیارا","تورینگ","۱٬۴۷۵٬۰۰۰","هزینهٔ پلتفرم؛ مصرف توکن جدا","۱۰۰ درخواست در ثانیه، لاگ ۶۰ روزه"],
+  ["لیارا","پایه (میرزاخانی)","۸۲۵٬۰۰۰","اشتراک اجباری؛ مصرف توکن جدا حساب می‌شود","۱۰ درخواست در ثانیه، لاگ ۳۰ روزه"],
+  ["لیارا","حرفه‌ای (تورینگ)","۱٬۴۷۵٬۰۰۰","اشتراک اجباری؛ مصرف توکن جدا حساب می‌شود","۱۰۰ درخواست در ثانیه، لاگ ۶۰ روزه"],
   ["هوشا","Basic","۱٬۱۸۰٬۰۰۰","۴۲۵ اعتبار؛ همهٔ مدل‌ها","اعتبار بدون انقضا"],
   ["هوشا","Plus","۲٬۲۹۰٬۰۰۰","۸۶۵ اعتبار؛ همهٔ مدل‌ها","۱۰٪ تخفیف نسبت به Basic"],
   ["هوشا","Pro","۴٬۵۹۰٬۰۰۰","۱٬۹۲۰ اعتبار؛ همهٔ مدل‌ها","۱۸٪ تخفیف"],
@@ -196,7 +196,7 @@ function renderCalc() {
     const P = PROVIDERS[r.p];
     if (r.cost == null) return `<li class="na" data-p="${r.p}"><span class="rank">–</span><span class="name">${P.name}<small>این مدل را ارائه نمی‌دهد</small></span><span class="cost">—</span></li>`;
     const extra = r.sus ? "" : idx === 0 ? "ارزان‌ترین" : best > 0 ? `${fa.format(Math.round((r.cost / best - 1) * 100))}٪ گران‌تر از ارزان‌ترین` : "";
-    return `<li class="${idx === 0 && !r.sus ? "first" : ""}${r.sus ? " na" : ""}" data-p="${r.p}"><span class="bar" style="width:${(r.cost / max * 100).toFixed(1)}%"></span><span class="rank">${fa.format(idx + 1)}</span><span class="name"><a href="${link(r.p)}" rel="noopener sponsored" target="_blank">${P.name}</a> <bdi>${P.latin}</bdi><small>${extra}${r.p === "liara" && addLiara ? " · با هزینهٔ پلن" : ""}${r.sus ? FLAG : ""}</small></span><span class="cost">${moneyLong(r.cost)}</span></li>`;
+    return `<li class="${idx === 0 && !r.sus ? "first" : ""}${r.sus ? " na" : ""}" data-p="${r.p}"><span class="bar" style="width:${(r.cost / max * 100).toFixed(1)}%"></span><span class="rank">${fa.format(idx + 1)}</span><span class="name"><a href="${link(r.p)}" rel="noopener sponsored" target="_blank">${P.name}</a> <bdi>${P.latin}</bdi><small>${extra}${r.p === "liara" && addLiara ? " · با اشتراک ماهانهٔ ۸۲۵ هزار تومانی" : ""}${r.sus ? FLAG : ""}</small></span><span class="cost">${moneyLong(r.cost)}</span></li>`;
   }).join("");
   if (!REDUCED) list.querySelectorAll("li[data-p]").forEach(li => {
     const b = before[li.dataset.p]; if (b == null) return;
@@ -212,12 +212,23 @@ function renderTable() {
   let ms = state.data.models.filter(m =>
     (!q || m.id.includes(q) || prettyName(m.id).toLowerCase().includes(q.replace(/-/g, " "))) &&
     (!fam || m.family === fam) && (!onlyShared || Object.keys(m.p).length >= 2));
+  const cols = act();
+  const info = m => {
+    const r = cols.filter(p => !isSus(m, p)).map(p => ({p, b: blended(m, p)})).filter(x => x.b != null).sort((a, b) => a.b - b.b);
+    return r.length ? {best: r[0], save: r.length > 1 ? 1 - r[0].b / r[r.length - 1].b : 0, n: r.length} : null;
+  };
+  const order = $("#order").value;
   if (state.sort) {
     const p = state.sort;
     ms = ms.slice().sort((a, b) => (blended(a, p) ?? Infinity) - (blended(b, p) ?? Infinity));
+  } else if (order === "cheap") {
+    ms = ms.slice().sort((a, b) => (info(a)?.best.b ?? Infinity) - (info(b)?.best.b ?? Infinity));
+  } else if (order === "save") {
+    ms = ms.slice().sort((a, b) => (info(b)?.save ?? -1) - (info(a)?.save ?? -1));
+  } else if (order === "name") {
+    ms = ms.slice().sort((a, b) => prettyName(a.id).localeCompare(prettyName(b.id), "en", {numeric: true}));
   }
-  const cols = act();
-  $("#prices thead").innerHTML = `<tr><th data-sort="">مدل<small>شناسه</small></th>${cols.map(p =>
+  $("#prices thead").innerHTML = `<tr><th data-sort="">مدل<small>شناسه</small></th><th class="cheap-h" data-sort="">ارزان‌ترین<small>بین سرویس‌های روشن</small></th>${cols.map(p =>
     `<th data-sort="${p}" title="مرتب‌سازی بر اساس ارزانی در ${PROVIDERS[p].name}">${PROVIDERS[p].name}${state.sort === p ? " ▾" : ""}<small>${PROVIDERS[p].tag}</small></th>`).join("")}</tr>`;
   const html = ms.slice(0, 400).map(m => {
     const bl = cols.map(p => blended(m, p));
@@ -225,7 +236,9 @@ function renderTable() {
     const min = valid.length > 1 ? Math.min(...valid) : null;
     const offI = official(m, 0);
     const nm = hasPage(m) ? `<a href="models/${m.id}/">${prettyName(m.id)}</a>` : prettyName(m.id);
-    return `<tr><td class="model">${nm}<small>${m.id}</small></td>${cols.map((p, i) => {
+    const inf = info(m);
+    const cheap = inf ? `<td class="cheap"><a href="${link(inf.best.p)}" rel="noopener sponsored" target="_blank">${PROVIDERS[inf.best.p].name}</a><span class="p">${show(toman(m, inf.best.p, 0), true)} / ${show(toman(m, inf.best.p, 1), true)}</span>${inf.n > 1 && inf.save >= 0.01 ? `<span class="save">${fa.format(Math.round(inf.save * 100))}٪ ارزان‌تر از گران‌ترین</span>` : inf.n === 1 ? `<span class="save">فقط یک سرویس</span>` : ""}</td>` : `<td class="cheap na">—</td>`;
+    return `<tr><td class="model">${nm}<small>${m.id}</small></td>${cheap}${cols.map((p, i) => {
       const iv = toman(m, p, 0), ov = toman(m, p, 1);
       if (iv == null) return `<td class="na">—</td>`;
       let diff = "";
@@ -238,7 +251,7 @@ function renderTable() {
       return `<td class="${!sus && bl[i] === min ? "best" : ""}${sus ? " sus" : ""}"><span class="p i">${show(iv, true)}</span><span class="p o">${show(ov, true)}</span>${sus ? FLAG : diff}</td>`;
     }).join("")}</tr>`;
   }).join("");
-  $("#prices tbody").innerHTML = html || `<tr><td colspan="${cols.length + 1}">مدلی پیدا نشد.</td></tr>`;
+  $("#prices tbody").innerHTML = html || `<tr><td colspan="${cols.length + 2}">مدلی پیدا نشد.</td></tr>`;
   $("#count").textContent = `${fa.format(ms.length)} مدل نمایش داده شد. ردیف بالا در هر خانه قیمت ورودی و ردیف پایین قیمت خروجی است. «ارزان‌ترین» با فرض سه توکن ورودی به ازای هر توکن خروجی سنجیده شده.`;
 }
 
@@ -343,9 +356,12 @@ function init(data, live) {
   }));
   ["#c-model", "#c-in", "#c-out", "#c-liara"].forEach(s => $(s).addEventListener("input", renderCalc));
   ["#q", "#fam", "#shared"].forEach(s => $(s).addEventListener("input", renderTable));
+  $("#order").addEventListener("input", () => { state.sort = null; renderTable(); });
   $("#prices thead").addEventListener("click", e => {
     const th = e.target.closest("th"); if (!th) return;
-    state.sort = th.dataset.sort || null; renderTable();
+    if (th.classList.contains("cheap-h")) { state.sort = null; $("#order").value = "cheap"; }
+    else { state.sort = th.dataset.sort || null; $("#order").value = ""; }
+    renderTable();
   });
 }
 

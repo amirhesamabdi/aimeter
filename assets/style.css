@@ -46,9 +46,9 @@
 }
 
 /* ---------- base ---------- */
-*{box-sizing:border-box}
+*,*::before,*::after{box-sizing:border-box;font-family:Vazirmatn}
 html{scroll-behavior:smooth;scroll-padding-top:120px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.85 Vazirmatn,Tahoma,sans-serif;letter-spacing:0;
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.85 Vazirmatn;letter-spacing:0;
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 ::selection{background:var(--brand);color:var(--brand-ink)}
 a{color:var(--brand-text);text-underline-offset:3px}
@@ -174,7 +174,7 @@ thead th small{display:block;font-weight:400;color:var(--muted);font-size:11.5px
 .prices thead th:first-child{z-index:3}
 tbody tr:last-child td{border-bottom:0}
 td.model{font-weight:700}
-td.model small{display:block;color:var(--muted);font-weight:400;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;direction:ltr;text-align:end}
+td.model small{display:block;color:var(--muted);font-weight:400;font-size:11.5px;direction:ltr;text-align:end}
 td .p{display:block}
 td .p.o{color:var(--muted);font-size:13px}
 td.best{background:var(--best-bg)}
@@ -297,3 +297,9 @@ td.sus .p{text-decoration:line-through;text-decoration-color:color-mix(in srgb,v
 .prov-filter>span{font-size:13px;color:var(--muted);margin-inline-end:4px}
 .card .checked{font-size:12px;color:var(--muted)}
 td.model a{color:var(--ink);text-decoration:none}td.model a:hover{color:var(--brand-text)}
+/* cheapest column */
+td.cheap{background:var(--best-bg);border-inline-start:1px solid var(--line);border-inline-end:1px solid var(--line)}
+td.cheap a{display:block;font-weight:900;color:var(--brand-text);text-decoration:none}
+td.cheap .p{display:block;font-weight:700;font-variant-numeric:tabular-nums}
+td.cheap .save{display:block;font-size:11px;color:var(--muted)}
+th.cheap-h{color:var(--brand-text)}

@@ -20,7 +20,7 @@
 <script>(()=>{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t})()</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=202611291702">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"ای‌آی‌متر","url":"https://aimeter.ir/","inLanguage":"fa-IR","description":"مقایسهٔ قیمت API هوش مصنوعی در سرویس‌های ایرانی"}
 </script>
@@ -87,7 +87,8 @@
         <label>توکن خروجی در ماه (میلیون)
           <input id="c-out" type="number" min="0" step="0.5" value="2" dir="ltr">
         </label>
-        <label class="check"><input id="c-liara" type="checkbox"> هزینهٔ پلن ماهانهٔ لیارا (میرزاخانی) را هم حساب کن</label>
+        <label class="check"><input id="c-liara" type="checkbox" checked> اشتراک ماهانهٔ لیارا (۸۲۵ هزار تومان) را هم حساب کن</label>
+        <p class="tiny">لیارا علاوه بر هزینهٔ توکن یک اشتراک ثابت ماهانه می‌گیرد که بدون آن نمی‌شود از API استفاده کرد. ارزان‌ترین اشتراکش (به اسم «میرزاخانی») ۸۲۵ هزار تومان در ماه است. بقیهٔ سرویس‌ها چنین هزینهٔ ثابتی ندارند.</p>
         <p class="tiny">هر هزار کلمهٔ فارسی تقریباً ۱٫۵ تا ۲ هزار توکن است. توکن‌های «استدلال» مدل‌های reasoning جزو خروجی حساب می‌شوند.</p>
       </div>
       <ol class="calc-out" id="c-out-list"></ol>
@@ -96,10 +97,16 @@
 
   <section id="table" class="wrap block reveal">
     <h2>جدول کامل قیمت مدل‌ها</h2>
-    <p class="sub">قیمت هر یک میلیون توکن، ورودی / خروجی. ارزان‌ترین سرویس هر ردیف پررنگ شده است.</p>
+    <p class="sub">قیمت هر یک میلیون توکن، ورودی / خروجی. ستون «ارزان‌ترین» برای هر مدل سرویس ارزان‌تر را نشان می‌دهد و همان خانه در جدول هم سبز شده است. با منوی مرتب‌سازی یا کلیک روی نام هر سرویس، جدول را مرتب کنید.</p>
     <div class="filters">
       <input id="q" type="search" placeholder="جست‌وجوی مدل، مثلاً claude یا gpt-6" dir="auto">
       <select id="fam"><option value="">همهٔ سازنده‌ها</option></select>
+      <select id="order" aria-label="مرتب‌سازی">
+        <option value="">ترتیب پیش‌فرض</option>
+        <option value="cheap">ارزان‌ترین مدل اول</option>
+        <option value="save">بیشترین اختلاف قیمت بین سرویس‌ها</option>
+        <option value="name">نام مدل</option>
+      </select>
       <label class="check"><input id="shared" type="checkbox" checked> فقط مدل‌هایی که حداقل در دو سرویس هست</label>
     </div>
     <div class="prov-filter" id="prov-filter" role="group" aria-label="سرویس‌های در مقایسه"></div>
@@ -151,6 +158,6 @@
   </div>
 </footer>
 
-<script src="assets/app.js" defer></script>
+<script src="assets/app.js?v=202611291702" defer></script>
 </body>
 </html>
