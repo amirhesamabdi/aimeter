@@ -35,7 +35,7 @@ const PROVIDERS = {
   },
   bananaai: {
     name: "بنانا", latin: "BananaAI", url: "https://api.bananaai.ir/", src: "https://api.bananaai.ir/pricing",
-    tag: "قیمت تومانی", billing: "هر اعتبار ۱٬۰۰۰ تومان؛ قیمت هر مدل = هزینهٔ مدل + ۱۳٪ (به‌اضافهٔ ۰٫۶۷٪ مالیات)",
+    tag: "قیمت تومانی", billing: "هر اعتبار ۱٬۰۰۰ تومان؛ پرداخت به ازای مصرف (به‌اضافهٔ ۰٫۶۷٪ مالیات هنگام خرید)",
     free: "ذکر نشده",
     plan: "بدون اشتراک؛ حداقل خرید ۵۰۰ اعتبار (۵۰۰ هزار تومان)",
     pros: ["قوی در تولید تصویر، ویدیو و موسیقی (Kling، Seedance، Suno و…)", "فقط خروجی موفق هزینه دارد", "سرور MCP برای ابزارهای کدنویسی"],
@@ -43,16 +43,16 @@ const PROVIDERS = {
   },
   apx24: {
     name: "اپکس‌۲۴", latin: "APX24", url: "https://apx24.ir/", src: "https://apx24.ir/pricing",
-    tag: "قیمت تومانی", billing: "پرداخت به ازای مصرف به تومان؛ بدون حداقل شارژ. ادعا: تا ۸۰٪ زیر تعرفهٔ رسمی",
+    tag: "قیمت تومانی", billing: "پرداخت به ازای مصرف به تومان؛ حداقل شارژ ۱۰۰ هزار تومان",
     free: "مدل‌های فارسی «دیبا» رایگان",
-    plan: "چت پایه ۱٫۷۵، چت پلاس ۶ و چت پرو ۱۵ دلار در ماه (به تومان با نرخ روز)",
+    plan: "چت پایه ۱٫۷۵، پلاس ۶، پرو ۱۵ و پرومکس ۳۰ دلار در ماه (به تومان با نرخ خود سرویس)",
     pros: ["سازگار با فرمت OpenAI و Anthropic (مناسب Claude Code و Codex)", "درخواست ناموفق هزینه ندارد", "پرداخت با درگاه بانکی و کارت‌به‌کارت"],
     note: "برای بعضی مدل‌ها چند «مسیر» با قیمت متفاوت هست؛ در جدول ارزان‌ترین مسیر استاندارد آمده است."
   },
   hoosha: {
     name: "هوشا", latin: "Hoosha", url: "https://hoosha.ai/", src: "https://hoosha.ai/pricing",
     tag: "اعتبار تومانی", billing: "اپ مصرفی با اعتبار پیش‌خرید؛ هر اعتبار ۲٬۳۲۲ تا ۲٬۷۷۶ تومان بسته به بسته (جدول با بستهٔ پایه حساب شده)",
-    free: "۲۰ اعتبار رایگان چت در روز",
+    free: "۱۰ اعتبار رایگان چت در روز",
     plan: "بسته‌های Basic ۱٬۱۸ میلیون تا Ultra ۹٬۲۹ میلیون تومان؛ اعتبار بدون انقضا",
     pros: ["چت، عکس، ویدیو، موسیقی و دوبله در یک اپ", "اعتبار خریداری‌شده منقضی نمی‌شود", "بسته‌های بزرگ‌تر تا ۲۱٪ تخفیف"],
     note: "سرویس مصرفی است، نه API برنامه‌نویسی."
@@ -64,6 +64,14 @@ const PROVIDERS = {
     plan: "بدون پلن ثابت؛ فروش سازمانی جدا",
     pros: ["Endpoint اختصاصی و ایزوله برای هر مدل", "گاردریل (فیلتر محتوا، Jailbreak، حذف اطلاعات شخصی)", "پایگاه دانش و زیرساخت ابری کامل"],
     note: "قیمت‌های تومانی ثابت‌اند؛ با بالا رفتن دلار ممکن است یک‌باره به‌روز شوند."
+  },
+  oxygen: {
+    name: "اکسیژن", latin: "OXY AI", url: "https://oxy-gen.ir/", src: "https://oxy-gen.ir/pricing",
+    tag: "قیمت دلاری با نرخ ثابت خودش", billing: "دو روش: کیف پول به ازای مصرف (قیمت جدول) با حداقل شارژ ۱۰۰ هزار تومان، یا اشتراک ماهانه با سهمیهٔ API",
+    free: "سهمیهٔ رایگان API برای مدل‌های سبک، جدا برای هر مدل",
+    plan: "Oxy Plus: ۴۹۰ هزار تومان یک‌ماهه، ۱٬۴۷۰ هزار تومان سه‌ماهه",
+    pros: ["سازگار با فرمت OpenAI، Anthropic و Responses (مناسب Claude Code و Cursor)", "چت فارسی روی وب و تلگرام با یک حساب", "محیط کدنویسی ابری"],
+    note: "سقف خروجی بعضی مدل‌های کیف پول محدود است (مثلاً ۱۶ هزار توکن)؛ پیش از خرید در داشبورد ببینید."
   }
 };
 const ORDER = Object.keys(PROVIDERS);
@@ -73,10 +81,13 @@ const PLANS = [
   ["اول‌ای‌آی","پلاس","۵۷۹٬۰۰۰","Claude 5.5، GPT 6.1 Sol، GPT 6 Astra، Grok 4.7، Gemini 3.1 Pro و…","۱۰۰ هزار تومان اعتبار API همراه اشتراک"],
   ["گپ‌جی‌پی‌تی","اکو","۲۱۹٬۰۰۰","مدل‌های ChatGPT با سقف محدود، GPT-Image-2","جست‌وجوی وب و بارگذاری فایل"],
   ["گپ‌جی‌پی‌تی","پلاس","۵۳۹٬۰۰۰","+ Claude Sonnet، Gemini Flash، Grok، Perplexity","تحقیق عمیق، صدای پیشرفته، بدون تبلیغ"],
-  ["گپ‌جی‌پی‌تی","پرو","۱٬۶۹۹٬۰۰۰","+ Claude Opus، GPT-6.2 Astra، تولید موسیقی","سهمیهٔ پیام ۳ برابر پلاس"],
+  ["گپ‌جی‌پی‌تی","پرو","۱٬۶۹۹٬۰۰۰","+ Claude Opus، GPT-Astra، تولید موسیقی","سهمیهٔ پیام ۳ برابر پلاس"],
   ["اپکس‌۲۴","چت پایه",{usd:1.75},"DeepSeek، Gemini، GLM، GPT (مدل‌های اقتصادی)","۲۸ میلیون توکن مؤثر در ماه، با API"],
   ["اپکس‌۲۴","چت پلاس",{usd:6},"مدل‌های اقتصادی و میانه","۹۶ میلیون توکن مؤثر در ماه، با API"],
   ["اپکس‌۲۴","چت پرو",{usd:15},"Claude و مدل‌های پرچم‌دار","۳۲ میلیون توکن مؤثر در ماه، با API"],
+  ["اپکس‌۲۴","چت پرومکس",{usd:30},"همهٔ مدل‌ها، شامل Fable، Opus و Astra","۶۳ میلیون توکن مؤثر در ماه، با API"],
+  ["اکسیژن","رایگان","۰","مدل‌های سبک مثل GPT-6 Luna، Grok 4.7، Gemini 3.8 Flash","سهمیهٔ پایهٔ چت در هر ۲۴ ساعت و سهمیهٔ API"],
+  ["اکسیژن","Oxy Plus","۴۹۰٬۰۰۰","+ Claude Opus 5.5، GPT-6 Astra، Kimi K3.1 Pro و…","۶ برابر سهمیهٔ چت و ۳ برابر سهمیهٔ API؛ سه‌ماهه ۱٬۴۷۰٬۰۰۰ تومان"],
   ["لیارا","پایه (میرزاخانی)","۸۲۵٬۰۰۰","اشتراک اجباری؛ مصرف توکن جدا حساب می‌شود","۱۰ درخواست در ثانیه، لاگ ۳۰ روزه"],
   ["لیارا","حرفه‌ای (تورینگ)","۱٬۴۷۵٬۰۰۰","اشتراک اجباری؛ مصرف توکن جدا حساب می‌شود","۱۰۰ درخواست در ثانیه، لاگ ۶۰ روزه"],
   ["هوشا","Basic","۱٬۱۸۰٬۰۰۰","۴۲۵ اعتبار؛ همهٔ مدل‌ها","اعتبار بدون انقضا"],
@@ -89,8 +100,8 @@ const PLANS = [
 ];
 const LIARA_PLAN = 825000;
 const DEFAULT_MODEL = "claude-opus-5-5";
-const FLAGSHIP = ["claude-opus-5-5", "gpt-6-1-sol", "gemini-4-argon", "claude-sonnet-5-5", "gpt-5-5", "grok-4-7", "deepseek-v4-pro", "gemini-3-8-flash"];
-const DEFAULT_RATE = 300000;
+const FLAGSHIP = ["claude-opus-5-5", "gpt-6-3-astra", "gemini-4-argon", "claude-sonnet-5-5", "gpt-6-2-sol", "grok-4-7", "deepseek-v4-pro", "gemini-3-8-flash"];
+const DEFAULT_RATE = 287000;
 
 const $ = s => document.querySelector(s);
 // accept Persian/Arabic digits and separators in number boxes
@@ -101,7 +112,7 @@ const fa2 = new Intl.NumberFormat("fa-IR", {maximumFractionDigits: 2});
 const fa4 = new Intl.NumberFormat("fa-IR", {maximumSignificantDigits: 3});
 let REF = {};
 const link = p => `go/${p}/`;
-const ON = new Set(JSON.parse(localStorage.getItem("prov") || "null") || ORDER.filter(p => p !== "hoosha"));
+const ON = new Set(JSON.parse(localStorage.getItem("prov2") || "null") || ORDER.filter(p => p !== "hoosha"));
 const act = () => ORDER.filter(p => ON.has(p));
 const isSus = (m, p) => !!(m.s && m.s.includes(p));
 const hasPage = m => Object.keys(m.p).length >= 2 && m.family !== "image";
@@ -174,7 +185,7 @@ function renderStats() {
 }
 
 function renderHero() {
-  const picks = ["claude-sonnet-5-5", "gpt-6-1-sol", "gemini-3-8-flash"];
+  const picks = ["claude-sonnet-5-5", "gpt-6-2-sol", "gemini-3-8-flash"];
   $("#pill-count").textContent = fa.format(ORDER.length);
   $("#hero-cards").innerHTML = picks.map(id => {
     const m = state.data.models.find(x => x.id === id); if (!m) return "";
@@ -325,8 +336,9 @@ function renderCards() {
 }
 
 function renderPlans() {
+  const apxRate = (state.data.fx && state.data.fx.apx24) || state.rate;
   $("#plans-table").innerHTML = `<thead><tr><th>سرویس</th><th>پلن</th><th>قیمت ماهانه (تومان)</th><th>مدل‌ها / پوشش</th><th>توضیح</th></tr></thead><tbody>${
-    PLANS.map(r => `<tr><td data-label="سرویس">${r[0]}</td><td data-label="پلن">${r[1]}</td><td class="pv" data-label="قیمت ماهانه (تومان)">${typeof r[2] === "object" ? `حدود ${fa.format(Math.round(r[2].usd * state.rate / 1000) * 1000)}<small class="usd"> (${fa2.format(r[2].usd)} دلار، با نرخ روز)</small>` : r[2]}</td><td data-label="مدل‌ها / پوشش">${r[3]}</td><td data-label="توضیح">${r[4] || "—"}</td></tr>`).join("")}</tbody>`;
+    PLANS.map(r => `<tr><td data-label="سرویس">${r[0]}</td><td data-label="پلن">${r[1]}</td><td class="pv" data-label="قیمت ماهانه (تومان)">${typeof r[2] === "object" ? `${fa.format(Math.round(r[2].usd * apxRate))}<small class="usd"> (${fa2.format(r[2].usd)} دلار، با نرخ خود سرویس)</small>` : r[2]}</td><td data-label="مدل‌ها / پوشش">${r[3]}</td><td data-label="توضیح">${r[4] || "—"}</td></tr>`).join("")}</tbody>`;
 }
 
 function renderFilter() {
@@ -369,7 +381,7 @@ function init(data, live) {
     const b = e.target.closest("button[data-p]"); if (!b) return;
     const p = b.dataset.p;
     if (ON.has(p)) { if (ON.size > 2) ON.delete(p); } else ON.add(p);
-    localStorage.setItem("prov", JSON.stringify([...ON]));
+    localStorage.setItem("prov2", JSON.stringify([...ON]));
     renderFilter(); renderAll();
   });
   const seg = $("#cur-seg"); const setSeg = () => seg.dataset.active = state.cur === "usd" ? "1" : "0"; setSeg();

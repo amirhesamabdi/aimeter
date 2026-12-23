@@ -16,6 +16,7 @@ P = {  # name, official url
     "liara": ("لیارا", "https://liara.ir/products/ai/"), "metis": ("متیس", "https://metisai.ir/"),
     "bananaai": ("بنانا", "https://api.bananaai.ir/"), "apx24": ("اپکس‌۲۴", "https://apx24.ir/"),
     "hoosha": ("هوشا", "https://hoosha.ai/"), "arvan": ("آروان‌کلاد", "https://www.arvancloud.ir/fa/products/aiaas/api"),
+    "oxygen": ("اکسیژن", "https://oxy-gen.ir/"),
 }
 FAMILIES = {"openai": "OpenAI", "anthropic": "Anthropic", "google": "Google", "xai": "xAI", "deepseek": "DeepSeek",
             "qwen": "Qwen", "zai": "Zhipu", "moonshot": "Moonshot", "meta": "Meta", "xiaomi": "Xiaomi",
@@ -65,7 +66,7 @@ HEAD = """<!DOCTYPE html>
 <script>(()=>{{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}})()</script>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/style.css?v=202611291719">
+<link rel="stylesheet" href="/assets/style.css?v=20261223173525">
 {ld}
 </head>
 <body>

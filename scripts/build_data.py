@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 CURRENCY = {"avalai": "usd", "liara": "usd", "gapgpt": "usd", "metis": "usd",
-            "bananaai": "toman", "apx24": "toman", "hoosha": "toman", "arvan": "toman"}
+            "bananaai": "toman", "apx24": "toman", "hoosha": "toman", "arvan": "toman", "oxygen": "toman"}
 SKIP = ("embedding", "tts", "whisper", "transcribe", "rerank", "moderation", "jev", "decision")
 ALIASES = {"deepseek-flash": "deepseek-v4-1-flash", "deepseek-v4-1-flash-1017": "deepseek-v4-1-flash",
            "kimi-3": "kimi-k3", "gemma3-27b": "gemma-3-27b", "chat-latest": "gpt-chat-latest",
@@ -94,7 +94,9 @@ def main():
             if prov == "avalai":
                 continue
             r = ratio(m, prov)
-            if r and (r / typical[prov] < 0.35 or r / typical[prov] > 3):
+            # discount resellers price each model very differently, so allow them a wider range
+            low = 0.08 if typical[prov] < 0.5 else 0.35
+            if r and (r / typical[prov] < low or r / max(typical[prov], 1) > 3):
                 sus.append(prov)
         # if the reference itself is the odd one out, flag it instead
         if len(sus) >= 3 and "avalai" in m["p"]:
@@ -107,7 +109,10 @@ def main():
     meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
     now = datetime.now(timezone.utc) + timedelta(hours=3, minutes=30)
     checked = {p: jalali(datetime.fromisoformat(t.replace("Z", "+00:00")) + timedelta(hours=3, minutes=30)) for p, t in meta.items()}
-    data = {"updated": jalali(now), "checked": checked, "currency": CURRENCY,
+    fx_path = ROOT / "data" / "fx.json"
+    fx = json.loads(fx_path.read_text(encoding="utf-8")) if fx_path.exists() else {}
+    # the date shown on the site is the latest successful price check, not the build time
+    data = {"updated": max(checked.values(), default=jalali(now)), "checked": checked, "fx": fx, "currency": CURRENCY,
             "typical": {k: round(v, 3) for k, v in typical.items()}, "models": out}
     (ROOT / "data" / "prices.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     flagged = [(m["id"], m["s"]) for m in out if "s" in m]

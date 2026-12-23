@@ -313,7 +313,7 @@ th.cheap-h{color:var(--brand-text)}
 .prices td.cheap{min-width:120px}
 td.na{text-align:center}
 
-@media (max-width:1000px){
+@media (max-width:1279px){
   #table .table-wrap{overflow:visible;max-height:none;background:none;box-shadow:none;border-radius:0}
   .prices,.prices tbody{display:block}
   .prices thead{display:none}
@@ -365,7 +365,7 @@ td.na{text-align:center}
 .prices td.cheap .kv{gap:14px}
 #view-seg{flex:none}
 #view-seg .seg-ind{width:calc(50% - 3px)}
-@media (max-width:1000px){
+@media (max-width:1279px){
   .prices td .kv{justify-content:flex-start;gap:6px}
   .prices td.cheap .kv{flex-basis:auto}
 }
@@ -377,4 +377,23 @@ td.na{text-align:center}
 .prices .pin{display:inline-block;margin-inline-start:6px;font-size:10.5px;font-weight:700;color:var(--brand-text);background:var(--brand-soft);border-radius:var(--r-pill);padding:0 7px;vertical-align:middle}
 .prices tr.flag-row td.model a{font-weight:900}
 table.plans small.usd{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
-@media (max-width:1000px){.prices tr.sep{display:block;background:none;box-shadow:none;margin:18px 0 8px}.prices tr.sep td{display:block;background:none;padding:0;border:0;font-size:14px}.prices tr.sep td::before{content:none}}
+@media (max-width:1279px){.prices tr.sep{display:block;background:none;box-shadow:none;margin:18px 0 8px}.prices tr.sep td{display:block;background:none;padding:0;border:0;font-size:14px}.prices tr.sep td::before{content:none}}
+/* nine services side by side: compact cells so the table never scrolls sideways */
+@media (min-width:1280px){
+  .wrap.wide{max-width:1560px}
+  .prices{font-size:12.5px}
+  .prices th,.prices td{padding:9px 6px}
+  .prices thead th{font-size:12.5px}
+  .prices td .kv{gap:4px}
+  .prices td .kv i{font-size:10.5px}
+  .prices td.model{min-width:118px;max-width:150px;padding-inline:12px 6px}
+  .prices td.model .pin{margin-inline-start:5px}
+  .prices td.cheap{min-width:0}
+  .prices td.cheap .save{white-space:normal;line-height:1.5}
+  .prices td .flag{padding:0 5px;font-size:10px}
+}
+@media (min-width:1500px){
+  .prices{font-size:13.5px}
+  .prices th,.prices td{padding:10px}
+  .prices td .kv i{font-size:11.5px}
+}
