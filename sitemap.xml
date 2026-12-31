@@ -80,6 +80,7 @@
   <url><loc>https://aimeter.ir/models/deepseek-v3-1/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://aimeter.ir/models/gemma-4-26b-a4b/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://aimeter.ir/models/muse-ember-1-1/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://aimeter.ir/models/muse-glimmer-1-5/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://aimeter.ir/models/muse-spark-open/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://aimeter.ir/models/minimax-m2-5/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://aimeter.ir/models/mistral-5-nano/</loc><lastmod>2026-12-31</lastmod></url>
@@ -90,7 +91,6 @@
   <url><loc>https://aimeter.ir/models/gpt-4-1-nano/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://aimeter.ir/models/gpt-5-2-pro/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://aimeter.ir/models/gpt-5-4-pro/</loc><lastmod>2026-12-31</lastmod></url>
-  <url><loc>https://aimeter.ir/models/o3/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://aimeter.ir/models/qwen3-8-flash/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://aimeter.ir/models/qwen3-coder/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://aimeter.ir/models/mimo-v2-6-flash/</loc><lastmod>2026-12-31</lastmod></url>
@@ -101,14 +101,12 @@
   <url><loc>https://aimeter.ir/models/deepseek-v4-1-flash-1214/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://aimeter.ir/models/deepseek-v4-flash-vision-exp/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://aimeter.ir/models/gemini-3-1-pro-preview-customtools/</loc><lastmod>2026-12-31</lastmod></url>
-  <url><loc>https://aimeter.ir/models/gemini-3-pro-image-preview/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://aimeter.ir/models/gemini-flash-lite-latest/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://aimeter.ir/models/gemini-nano-banana-3/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://aimeter.ir/models/gemma-3-27b/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://aimeter.ir/models/gemma-4-31b/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://aimeter.ir/models/llama-3-3-70b-instruct/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://aimeter.ir/models/muse-ember/</loc><lastmod>2026-12-31</lastmod></url>
-  <url><loc>https://aimeter.ir/models/muse-glimmer-1-5/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://aimeter.ir/models/muse-glimmer-30b/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://aimeter.ir/models/muse-spark-1-1/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://aimeter.ir/models/muse-spark-1-2/</loc><lastmod>2026-12-31</lastmod></url>
@@ -122,8 +120,8 @@
   <url><loc>https://aimeter.ir/models/gpt-5-5-pro/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://aimeter.ir/models/gpt-chat-latest/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://aimeter.ir/models/gpt-oss-120b/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://aimeter.ir/models/o3/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://aimeter.ir/models/o3-mini/</loc><lastmod>2026-12-31</lastmod></url>
-  <url><loc>https://aimeter.ir/models/o3-pro/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://aimeter.ir/models/o4-mini/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://aimeter.ir/models/codex-auto-review/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://aimeter.ir/models/sonar/</loc><lastmod>2026-12-31</lastmod></url>
